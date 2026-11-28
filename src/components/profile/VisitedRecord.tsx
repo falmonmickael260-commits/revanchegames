@@ -1,0 +1,2 @@
+import {Gamepad2,Trophy,Target} from "lucide-react";
+export function VisitedRecord({games,wins,rate}:{games:number|null;wins:number|null;rate:number|null}){return <div className="rg-visit-record">{[{Icon:Gamepad2,value:games,label:"Parties"},{Icon:Trophy,value:wins,label:"Victoires"},{Icon:Target,value:rate==null?null:rate+"%",label:"Réussite"}].map(({Icon,value,label})=><div key={label}><span><Icon/></span><strong>{value==null?"—":typeof value==="number"?value.toLocaleString("fr-FR"):value}</strong><small>{label}</small></div>)}</div>}

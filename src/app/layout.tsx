@@ -11,6 +11,9 @@ import "./club-launcher.css";
 import "./party-club.css";
 import "./premium-mobile.css";
 import "./match-hall.css";
+import "./player-profile.css";
+import "./friends-mobile.css";
+import "./visited-profile.css";
 
 const manrope = Manrope({
   variable: "--font-manrope",

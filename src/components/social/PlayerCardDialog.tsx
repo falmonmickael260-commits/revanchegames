@@ -1,12 +1,14 @@
 "use client";
 
+import { createPortal } from "react-dom";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Flag, UserCheck, UserPlus, X } from "lucide-react";
+import { Flag, UserCheck, UserPlus, X, Crown, MessageCircle, Gift } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
 import { createClient } from "@/lib/supabase/client";
 import { sendFriendRequest } from "@/lib/social/api";
 import { requestPushDelivery } from "@/lib/push-client";
+import { PROFILE_MEDIA_ENABLED } from "@/lib/profile-media";
 import { formatPlayerTag } from "@/lib/player-tag";
 import { ReportDialog } from "./ReportDialog";
 import { useSocial } from "./SocialProvider";
@@ -43,6 +45,7 @@ export function PlayerCardDialog({
 }) {
   const { refresh } = useSocial();
   const [profile, setProfile] = useState<PublicProfile | null>(null);
+  const [banner,setBanner]=useState<string|null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -61,13 +64,17 @@ export function PlayerCardDialog({
         setLoading(false);
         return;
       }
-      setProfile(data[0] as PublicProfile);
+      const row=data[0] as PublicProfile;
+      setProfile(row);
       setLoading(false);
+      if(PROFILE_MEDIA_ENABLED&&row.relationship==="friend"){const {data:cover}=await supabase.rpc("get_friend_banner",{p_user_id:userId});if(!cancelled&&typeof cover==="string")setBanner(cover)}
     })();
     return () => {
       cancelled = true;
     };
   }, [userId]);
+
+  useEffect(()=>{const key=(event:KeyboardEvent)=>{if(event.key==="Escape"&&!reporting)onClose()};document.addEventListener("keydown",key);return()=>document.removeEventListener("keydown",key)},[onClose,reporting]);
 
   async function add() {
     if (!profile) return;
@@ -86,19 +93,19 @@ export function PlayerCardDialog({
     await refresh();
   }
 
-  return (
+  return createPortal(
     <>
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Fiche du joueur"
-        className="fixed inset-0 z-[65] flex items-end justify-center bg-void/75 p-3 backdrop-blur-sm sm:items-center"
+        className="fixed inset-0 z-[95] flex items-end justify-center bg-void/75 p-3 backdrop-blur-sm sm:items-center"
         onClick={(event) => {
           if (event.target === event.currentTarget) onClose();
         }}
       >
-        <div className="w-full max-w-xs rounded-2xl border border-border bg-surface p-4 shadow-[0_12px_48px_rgba(0,0,0,0.6)]">
-          <div className="flex justify-end">
+        <div className="rg-player-card-popup rg-visited-quick w-full max-w-xs rounded-2xl border border-border bg-surface p-4 shadow-[0_12px_48px_rgba(0,0,0,0.6)]">
+          <div className="rg-quick-cover" style={banner&&profile?.id===userId&&profile.relationship==="friend"?{backgroundImage:`linear-gradient(0deg,#382447,transparent 70%),url(${JSON.stringify(banner)})`}:undefined}><span aria-hidden="true"><Crown/> R</span><div className="flex justify-end">
             <button
               type="button"
               onClick={onClose}
@@ -107,7 +114,7 @@ export function PlayerCardDialog({
             >
               <X className="h-4 w-4" />
             </button>
-          </div>
+          </div></div>
 
           {loading ? (
             <div className="flex flex-col items-center gap-3 pb-4">
@@ -118,9 +125,9 @@ export function PlayerCardDialog({
             <p className="pb-4 text-center font-body text-sm text-violet-soft">{error}</p>
           ) : (
             <div className="flex flex-col items-center text-center">
-              <Avatar username={profile.username} avatarUrl={profile.avatar_url} />
+              <div className="rg-quick-avatar"><Avatar username={profile.username} avatarUrl={profile.avatar_url}/></div>
 
-              <p className="mt-3 font-display text-base font-semibold text-text">
+              <p className="rg-quick-name mt-3 font-display text-base font-semibold text-text">
                 {profile.username}
               </p>
               {profile.player_tag && (
@@ -166,7 +173,7 @@ export function PlayerCardDialog({
 
                 {profile.relationship === "request_received" && (
                   <Link
-                    href="/friends"
+                    href="/friends?tab=requests"
                     onClick={onClose}
                     className="rounded-lg bg-gradient-to-r from-cyan to-violet px-4 py-2.5 font-display text-sm font-semibold text-void"
                   >
@@ -174,6 +181,7 @@ export function PlayerCardDialog({
                   </Link>
                 )}
 
+                {profile.relationship === "friend" && <div className="rg-quick-social"><Link href={`/messages?with=${profile.id}`} onClick={onClose}><MessageCircle/> Message</Link><Link href={`/messages?with=${profile.id}&gift=1`} onClick={onClose}><Gift/> Cadeau</Link></div>}
                 {profile.relationship === "friend" && (
                   <Link
                     href={`/profile/${profile.id}`}
@@ -217,6 +225,6 @@ export function PlayerCardDialog({
           onClose={() => setReporting(false)}
         />
       )}
-    </>
+    </>, document.body
   );
 }

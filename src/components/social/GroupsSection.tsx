@@ -95,7 +95,7 @@ export function GroupsSection() {
   const openGroup = groups.find((group) => group.id === openGroupId) ?? null;
 
   return (
-    <section className="flex flex-col gap-3">
+    <section className="rg-friend-groups flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
         <h2 className="font-display text-sm font-semibold uppercase tracking-[0.18em] text-text-faint">
           Mes groupes ({groups.length})

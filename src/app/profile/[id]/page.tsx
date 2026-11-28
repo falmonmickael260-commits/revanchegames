@@ -1,10 +1,16 @@
-import { PROFILE_MEDIA_ENABLED } from "@/lib/profile-media";
+import { VisitedIdentity } from "@/components/profile/VisitedIdentity";
+import { VisitedActions, VisitedPresence } from "@/components/profile/VisitedActions";
+import { VisitedRecord } from "@/components/profile/VisitedRecord";
+import { VisitedProfilePreview } from "@/components/profile/VisitedProfilePreview";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import Link from "next/link";
-import { ArrowLeft, Gamepad2, Lock, Trophy, Target, Users } from "lucide-react";
+import { ArrowLeft, Gamepad2, Lock, Trophy, Target, Users, Gift, MessageCircle } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { StatTile } from "@/components/ui/StatTile";
+import { PlayerTabs } from "@/components/profile/PlayerTabs";
+import { GAMES } from "@/data/games";
+import { GameArt } from "@/components/library/GameArt";
+import { PlayerProfileLink } from "@/components/social/PlayerProfileLink";
 import { Avatar } from "@/components/ui/Avatar";
 import { EmptyState } from "@/components/library/EmptyState";
 import { createClient } from "@/lib/supabase/server";
@@ -52,6 +58,7 @@ async function FriendProfileContent({
   await connection();
   const { id } = await paramsPromise;
 
+  if(process.env.RG_VISUAL_PREVIEW==="1" && id==="demo")return <VisitedProfilePreview/>;
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
 
@@ -129,37 +136,7 @@ async function FriendProfileContent({
 
   return (
     <Shell>
-      <div className="rg-profile-identity rg-public-profile-identity flex items-start gap-4 p-6">
-        <div className="rg-profile-banner rg-profile-banner-public" style={PROFILE_MEDIA_ENABLED && typeof bannerUrl === "string" && bannerUrl ? { backgroundImage: `linear-gradient(0deg,#0d1420aa,transparent 72%),url(${JSON.stringify(bannerUrl)})` } : undefined} />
-        <Avatar username={profile.username} avatarUrl={profile.avatarUrl} />
-        <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-2 font-display text-lg font-semibold text-text">
-            {profile.username}
-            {profile.level !== null && (
-              <LevelBadge
-                compact
-                progress={{ level: profile.level, xp: 0, xpIntoLevel: 0, xpForLevel: 0 }}
-              />
-            )}
-          </p>
-          {profile.playerTag && (
-            <p className="font-body text-xs tracking-wide text-text-faint">RG-{profile.playerTag}</p>
-          )}
-          {/* La signature reste affichée même si le profil est masqué : c'est
-              une présentation écrite pour être lue, pas une statistique. */}
-          {profile.signature && (
-            <p
-              className="mt-1.5 font-body text-sm italic text-text-dim"
-              style={{ overflowWrap: "anywhere" }}
-            >
-              « {profile.signature} »
-            </p>
-          )}
-          <p className="mt-1 font-body text-sm text-text-faint">Membre depuis {memberSince}</p>
-        </div>
-
-        <ReportPlayerButton targetId={id} username={profile.username} />
-      </div>
+      <VisitedIdentity name={profile.username} avatar={profile.avatarUrl} tag={profile.playerTag?`RG-${profile.playerTag}`:null} signature={profile.signature} memberSince={memberSince} level={profile.level} banner={typeof bannerUrl==="string"?bannerUrl:null} tools={<ReportPlayerButton targetId={id} username={profile.username}/>} presence={<VisitedPresence id={id}/>} actions={<VisitedActions id={id}/>}/>
 
       {!profile.profileVisible ? (
         <EmptyState
@@ -169,43 +146,27 @@ async function FriendProfileContent({
         />
       ) : (
         <>
-          <RevProgress userId={id} initial={(revRows?.[0] ?? null) as RevProgressRow | null} />
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <StatTile icon={Gamepad2} label="Parties jouées" value={profile.gamesPlayed ?? 0} />
-            <StatTile icon={Trophy} label="Victoires" value={profile.wins ?? 0} />
-            <StatTile
-              icon={Target}
-              label="Taux de victoire"
-              value={profile.winRate != null ? `${profile.winRate}%` : "—"}
-            />
-          </div>
-
-          <section><h2 className="mb-4 text-lg font-bold">Statistiques par jeu</h2><div className="rg-profile-game-stats">{(catalog??[]).map(game=>{const row=perGameBySlug.get(game.slug);return <article key={game.slug}><h3>{game.display_name}</h3><div><span><strong>{row?.gamesPlayed??0}</strong>Parties</span><span><strong>{row?.wins??0}</strong>Victoires</span><span><strong>{row?.winRate!=null?`${row.winRate}%`:"—"}</strong>Réussite</span></div></article>;})}</div></section>
-
-          <GiftWall userId={id} />
-
-          <div>
+          {revRows?.[0]&&<div className="rg-visit-rev"><img src="/gifts/diamant-violet.webp" alt=""/><RevProgress userId={id} initial={revRows[0] as RevProgressRow}/></div>}
+          <VisitedRecord games={profile.gamesPlayed} wins={profile.wins} rate={profile.winRate}/>
+          <PlayerTabs initial="overview" tabs={[{id:"overview",label:"Accueil",content:<div className="rg-visit-overview"><div className="rg-visit-section-title"><h2>Ses jeux</h2><small>Les plus joués</small></div><div className="rg-visit-favorite-games">{[...(profile.perGame??[])].filter(g=>g.gamesPlayed>0).sort((a,b)=>b.gamesPlayed-a.gamesPlayed).slice(0,3).map(row=>{const game=GAMES.find(g=>g.id===row.gameSlug);return game?<Link key={row.gameSlug} href={`/play/${game.id}`}><GameArt game={game} className="rg-visit-game-art"/><strong>{game.name}</strong><small>{row.gamesPlayed} parties</small></Link>:null})}{!(profile.perGame??[]).some(g=>g.gamesPlayed>0)&&<p>Aucune partie enregistrée.</p>}</div><div className="rg-visit-section-title"><h2>Son cercle</h2><small>{profile.friends?.length??0} amis</small></div><div className="rg-visit-friend-rail">{profile.friends?.slice(0,8).map(friend=><PlayerProfileLink key={friend.id} userId={friend.id} name={friend.username}><Avatar username={friend.username} avatarUrl={friend.avatarUrl}/><strong>{friend.username}</strong></PlayerProfileLink>)}{!profile.friends?.length&&<p>Aucun ami affiché.</p>}</div><a className="rg-visit-collection-call" href="#mes-cadeaux"><img src="/gifts/coffre-surprise.webp" alt=""/><div><strong>Sa collection de cadeaux</strong><small>Retrouve ses cadeaux et sa vitrine prestige dans l’onglet Cadeaux.</small></div><Gift/></a></div>},{id:"gifts",label:"Cadeaux",content:<GiftWall userId={id}/>},{id:"games",label:"Stats",content:<section className="rg-profile-games-section"><h2 className="rg-player-subtitle">Statistiques par jeu</h2><div className="rg-profile-game-stats">{(catalog??[]).map(game=>{const row=perGameBySlug.get(game.slug);const art=GAMES.find(g=>g.id===game.slug);return <article key={game.slug} className="rg-profile-game-row"><div className="rg-profile-game-thumb">{art?<GameArt game={art} className="h-full w-full"/>:<Gamepad2/>}</div><div className="rg-profile-game-detail"><h3>{game.display_name}</h3><p>{row?.gamesPlayed??0} parties · {row?.wins??0} victoires</p></div><strong>{row?.winRate!=null?`${row.winRate}%`:"—"}</strong></article>})}</div></section>},{id:"friends",label:"Amis",content:<div>
             <p className="mb-3 font-display text-xs font-semibold uppercase tracking-[0.3em] text-violet">
               Amis ({profile.friends?.length ?? 0})
             </p>
             {!profile.friends || profile.friends.length === 0 ? (
               <p className="font-body text-sm text-text-faint">Pas encore d&apos;amis sur la plateforme.</p>
             ) : (
-              <ul className="flex flex-col gap-2">
+              <ul className="rg-player-friend-grid">
                 {profile.friends.map((friend) => (
                   <li
                     key={friend.id}
-                    className="flex items-center gap-3 rounded-xl border border-border-soft bg-surface px-3 py-2.5"
+                    className="rg-player-friend-tile"
                   >
-                    <Avatar username={friend.username} avatarUrl={friend.avatarUrl} size="sm" />
-                    <span className="min-w-0 flex-1 truncate font-display text-sm font-semibold text-text">
-                      {friend.username}
-                    </span>
+                    <PlayerProfileLink userId={friend.id} name={friend.username} className="rg-player-friend-tile-content"><Avatar username={friend.username} avatarUrl={friend.avatarUrl}/><span>{friend.username}</span></PlayerProfileLink>
                   </li>
                 ))}
               </ul>
             )}
-          </div>
+          </div>}]}/>
         </>
       )}
     </Shell>
@@ -214,7 +175,7 @@ async function FriendProfileContent({
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+    <div className="rg-player-page rg-player-public rg-visited-page mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <div className="flex items-center gap-3">
         <Link
           href="/friends"
@@ -223,7 +184,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         >
           <ArrowLeft className="h-4 w-4" />
         </Link>
-        <PageHeader eyebrow="Communauté" title="Profil" />
+        <h1 className="rg-player-subtitle">Profil joueur</h1><span className="rg-visit-header-label">REVANCHE CLUB</span>
       </div>
       {children}
     </div>

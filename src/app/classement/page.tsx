@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import Link from "next/link";
 import { Crown, Trophy } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PlayerProfileLink } from "@/components/social/PlayerProfileLink";
 import { Avatar } from "@/components/ui/Avatar";
 import { MatchList } from "@/components/stats/MatchList";
 import { createClient } from "@/lib/supabase/server";
@@ -154,10 +155,7 @@ function Row({ entry }: { entry: LeaderboardEntry }) {
         {entry.rank === 1 ? <Crown className="h-4 w-4" /> : entry.rank}
       </span>
 
-      <Link
-        href={`/profile/${entry.userId}`}
-        className="flex min-w-0 flex-1 items-center gap-2.5 transition-opacity hover:opacity-80"
-      >
+      <PlayerProfileLink userId={entry.userId} name={entry.username} className="flex min-w-0 flex-1 items-center gap-2.5 transition-opacity hover:opacity-80">
         <Avatar username={entry.username} avatarUrl={entry.avatarUrl} size="sm" />
         <span className="min-w-0 flex-1">
           <span className="flex min-w-0 items-center gap-1.5">
@@ -176,7 +174,7 @@ function Row({ entry }: { entry: LeaderboardEntry }) {
             {entry.draws > 0 && ` · ${entry.draws} nul${entry.draws > 1 ? "s" : ""}`}
           </span>
         </span>
-      </Link>
+      </PlayerProfileLink>
 
       <span className="shrink-0 text-right">
         <span className="flex items-center justify-end gap-1 font-display text-sm font-semibold text-text">

@@ -17,7 +17,7 @@ function publicGift(value: CatalogGiftRow | null) {
   const presentation = giftPresentation({ id: value.id, price_coins: value.price_coins, rarity: value.rarity });
   return {
     id: value.id, name: value.name, image_url: value.image_url, animation_type: value.animation_type,
-    rarity: value.rarity, animation_tier: presentation.tier,
+    rarity: value.rarity, price_coins: value.price_coins, animation_tier: presentation.tier,
     celebration_message: value.celebration_message ?? presentation.message,
   };
 }
