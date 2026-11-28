@@ -17,6 +17,7 @@ import { ProfileShortcuts } from "@/components/profile/ProfileShortcuts";
 import { PurchaseHistory } from "@/components/shop/PurchaseHistory";
 import { type RevProgressRow } from "@/components/gifts/RevProgress";
 import { PlayerTabs } from "@/components/profile/PlayerTabs";
+import { LevelLadder } from "@/components/profile/LevelLadder";
 import { PlayerProgressStrip } from "@/components/profile/PlayerProgressStrip";
 import { ProfileDesignPreview } from "@/components/profile/ProfileDesignPreview";
 import { GiftWall } from "@/components/gifts/GiftWall";
@@ -151,6 +152,7 @@ async function ProfileContent() {
           <ProfileEditor
             key={profile?.avatar_url ?? "no-avatar"}
             userId={user.id}
+            xpLevel={progress?.level} revLevel={revRows?.[0]?.level}
             initialUsername={username}
             initialAvatarUrl={profile?.avatar_url ?? null}
             initialPlayerTag={profile?.player_tag ?? null}
@@ -170,6 +172,7 @@ async function ProfileContent() {
           <SignOutButton />
         </div>
         <PlayerProgressStrip userId={user.id} progress={progress} rev={(revRows?.[0]??null) as RevProgressRow|null}/>
+        <LevelLadder progress={progress} rev={(revRows?.[0]??null) as RevProgressRow|null}/>
         <div className="rg-profile-record" aria-label="Bilan du joueur">
           <div><Trophy aria-hidden="true" /><strong>{totals?.wins ?? 0}</strong><span>Victoires</span></div>
           <div><Gamepad2 aria-hidden="true" /><strong>{totals?.games_played ?? 0}</strong><span>Parties</span></div>

@@ -1,6 +1,7 @@
 import { GameSessionProvider } from "@/components/game/GameSessionProvider";
 import { SocialProvider } from "@/components/social/SocialProvider";
 import { ShellFrame } from "./ShellFrame";
+import { LevelRewardWatcher } from "@/components/profile/LevelRewardWatcher";
 import { VoiceProvider } from "@/components/voice/VoiceProvider";
 import { VoiceInviteToast } from "@/components/voice/VoiceInviteToast";
 import { ThemePreferenceSync } from "@/components/theme/ThemePreference";
@@ -20,7 +21,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <GameSessionProvider>
       <SocialProvider>
-        <VoiceProvider><ThemePreferenceSync /><ShellFrame>{children}</ShellFrame><VoiceInviteToast /></VoiceProvider>
+        <VoiceProvider><LevelRewardWatcher/><ThemePreferenceSync /><ShellFrame>{children}</ShellFrame><VoiceInviteToast /></VoiceProvider>
       </SocialProvider>
     </GameSessionProvider>
   );

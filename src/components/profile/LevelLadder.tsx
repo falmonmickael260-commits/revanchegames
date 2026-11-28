@@ -1,0 +1,10 @@
+"use client";
+import {useState} from "react";
+import {Coins,Gamepad2,Gem,ChevronDown,Lock,Check} from "lucide-react";
+import {levelReward,MAX_PLAYER_LEVEL} from "@/lib/level-rewards";
+import type {PlayerProgress} from "@/components/stats/LevelBadge";
+import type {RevProgressRow} from "@/components/gifts/RevProgress";
+export function LevelLadder({progress,rev}:{progress:PlayerProgress|null;rev:RevProgressRow|null}){
+const [track,setTrack]=useState<"xp"|"rev">("xp");const [page,setPage]=useState(0);const level=track==="xp"?progress?.level:rev?.level;const start=Math.min(991,Math.max(1,(level??1)-2)+page*10);const first=Math.max(1,start);const levels=Array.from({length:Math.min(10,1001-first)},(_,i)=>first+i);
+return <details className="rg-level-ladder"><summary><span><Coins/> Récompenses de niveaux</span><small>XP et REV · 1 à 1 000</small><ChevronDown/></summary><div className="rg-level-ladder-inner"><div className="rg-level-tabs"><button type="button" aria-pressed={track==="xp"} onClick={()=>{setTrack("xp");setPage(0)}}><Gamepad2/> XP</button><button type="button" aria-pressed={track==="rev"} onClick={()=>{setTrack("rev");setPage(0)}}><Gem/> REV</button></div><p>Une récompense en pièces par nouveau niveau, jusqu’à 1 000 pièces. Les anciens niveaux ne sont pas payés rétroactivement.</p>{levels.map(l=><div key={l} className="rg-level-ladder-row" data-current={l===level}><b>{track.toUpperCase()} {l}</b><span>{l===1?"Départ":`+${levelReward(l).toLocaleString("fr-FR")} pièces`}</span>{level!=null&&l<=level?<Check size={14}/>:<Lock size={14}/>}</div>)}<div className="rg-level-pages"><button type="button" disabled={first===1} onClick={()=>setPage(p=>p-1)}>Précédent</button><span>{first}–{levels.at(-1)} / 1 000</span><button type="button" disabled={levels.at(-1)===MAX_PLAYER_LEVEL} onClick={()=>setPage(p=>p+1)}>Suivant</button></div><p>XP : parties validées par un serveur de jeu. REV : points reçus grâce aux cadeaux.</p></div></details>
+}

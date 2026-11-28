@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import {levelReward} from "@/lib/level-rewards";
 import { Sparkles } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -31,9 +32,11 @@ export function RevProgress({ userId, initial }: { userId: string; initial: RevP
     const channel = db.channel(`rg-rev-${userId}-${channelId}`)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "gift_received_events", filter: `recipient_id=eq.${userId}` }, () => { void refresh(); })
       .subscribe();
+    void refresh();
     const resume = () => { if (document.visibilityState === "visible") void refresh(); };
     document.addEventListener("visibilitychange", resume);
-    return () => { active = false; document.removeEventListener("visibilitychange", resume); void db.removeChannel(channel); };
+    window.addEventListener("rg:progress-updated",resume);
+    return () => { active = false; document.removeEventListener("visibilitychange", resume); window.removeEventListener("rg:progress-updated",resume); void db.removeChannel(channel); };
   }, [userId, channelId]);
   useEffect(() => {
     if (!levelUp) return;
@@ -47,6 +50,6 @@ export function RevProgress({ userId, initial }: { userId: string; initial: RevP
   return <section className={`rg-rev-progress ${levelUp ? "is-level-up" : ""}`} aria-label="Progression REV">
     <div className="rg-rev-heading"><span><Sparkles size={17} /> NIVEAU REV <strong>{progress?.level ?? 1}</strong></span><span>{total.toLocaleString("fr-FR")} REV</span></div>
     <div className="rg-rev-track" role="progressbar" aria-label="Progression vers le prochain niveau REV" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${percent}%` }} /></div>
-    <p>{next === null ? "Dernier palier configuré atteint" : `${Math.max(0,next-total).toLocaleString("fr-FR")} REV avant le niveau ${(progress?.level ?? 1)+1}`}</p>
+    <p>{next === null ? "Niveau maximal atteint" : `${Math.max(0,next-total).toLocaleString("fr-FR")} REV avant le niveau ${(progress?.level ?? 1)+1}`}</p>{next!==null&&progress&&<p className="rg-level-next">+{levelReward(progress.level+1)} pièces au prochain niveau</p>}
   </section>;
 }

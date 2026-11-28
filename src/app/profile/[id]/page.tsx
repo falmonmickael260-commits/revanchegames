@@ -16,7 +16,8 @@ import { EmptyState } from "@/components/library/EmptyState";
 import { createClient } from "@/lib/supabase/server";
 import { toFriendProfile, type FriendProfileRow } from "@/lib/social/friend-profile";
 import { ReportPlayerButton } from "@/components/social/ReportPlayerButton";
-import { LevelBadge } from "@/components/stats/LevelBadge";
+import { PlayerProgressStrip } from "@/components/profile/PlayerProgressStrip";
+import { toProgress, LevelBadge } from "@/components/stats/LevelBadge";
 import { RevProgress, type RevProgressRow } from "@/components/gifts/RevProgress";
 import { GiftWall } from "@/components/gifts/GiftWall";
 
@@ -128,6 +129,7 @@ async function FriendProfileContent({
   const profile = toFriendProfile(rows[0] as FriendProfileRow);
   const { data: bannerUrl } = await supabase.rpc("get_friend_banner", { p_user_id: id });
   const { data: revRows } = await supabase.rpc("get_rev_progress", { p_user_id: id });
+  const {data:xpRows}=await supabase.rpc("player_progress",{p_user_id:id});
   const memberSince = new Date(profile.memberSince).toLocaleDateString("fr-FR", {
     year: "numeric",
     month: "long",
@@ -136,7 +138,7 @@ async function FriendProfileContent({
 
   return (
     <Shell>
-      <VisitedIdentity name={profile.username} avatar={profile.avatarUrl} tag={profile.playerTag?`RG-${profile.playerTag}`:null} signature={profile.signature} memberSince={memberSince} level={profile.level} banner={typeof bannerUrl==="string"?bannerUrl:null} tools={<ReportPlayerButton targetId={id} username={profile.username}/>} presence={<VisitedPresence id={id}/>} actions={<VisitedActions id={id}/>}/>
+      <VisitedIdentity name={profile.username} avatar={profile.avatarUrl} tag={profile.playerTag?`RG-${profile.playerTag}`:null} signature={profile.signature} memberSince={memberSince} level={profile.level} revLevel={revRows?.[0]?.level} banner={typeof bannerUrl==="string"?bannerUrl:null} tools={<ReportPlayerButton targetId={id} username={profile.username}/>} presence={<VisitedPresence id={id}/>} actions={<VisitedActions id={id}/>}/>
 
       {!profile.profileVisible ? (
         <EmptyState
@@ -146,7 +148,7 @@ async function FriendProfileContent({
         />
       ) : (
         <>
-          {revRows?.[0]&&<div className="rg-visit-rev"><img src="/gifts/diamant-violet.webp" alt=""/><RevProgress userId={id} initial={revRows[0] as RevProgressRow}/></div>}
+          <PlayerProgressStrip userId={id} progress={toProgress(xpRows)} rev={(revRows?.[0]??null) as RevProgressRow|null}/>
           <VisitedRecord games={profile.gamesPlayed} wins={profile.wins} rate={profile.winRate}/>
           <PlayerTabs initial="overview" tabs={[{id:"overview",label:"Accueil",content:<div className="rg-visit-overview"><div className="rg-visit-section-title"><h2>Ses jeux</h2><small>Les plus joués</small></div><div className="rg-visit-favorite-games">{[...(profile.perGame??[])].filter(g=>g.gamesPlayed>0).sort((a,b)=>b.gamesPlayed-a.gamesPlayed).slice(0,3).map(row=>{const game=GAMES.find(g=>g.id===row.gameSlug);return game?<Link key={row.gameSlug} href={`/play/${game.id}`}><GameArt game={game} className="rg-visit-game-art"/><strong>{game.name}</strong><small>{row.gamesPlayed} parties</small></Link>:null})}{!(profile.perGame??[]).some(g=>g.gamesPlayed>0)&&<p>Aucune partie enregistrée.</p>}</div><div className="rg-visit-section-title"><h2>Son cercle</h2><small>{profile.friends?.length??0} amis</small></div><div className="rg-visit-friend-rail">{profile.friends?.slice(0,8).map(friend=><PlayerProfileLink key={friend.id} userId={friend.id} name={friend.username}><Avatar username={friend.username} avatarUrl={friend.avatarUrl}/><strong>{friend.username}</strong></PlayerProfileLink>)}{!profile.friends?.length&&<p>Aucun ami affiché.</p>}</div><a className="rg-visit-collection-call" href="#mes-cadeaux"><img src="/gifts/coffre-surprise.webp" alt=""/><div><strong>Sa collection de cadeaux</strong><small>Retrouve ses cadeaux et sa vitrine prestige dans l’onglet Cadeaux.</small></div><Gift/></a></div>},{id:"gifts",label:"Cadeaux",content:<GiftWall userId={id}/>},{id:"games",label:"Stats",content:<section className="rg-profile-games-section"><h2 className="rg-player-subtitle">Statistiques par jeu</h2><div className="rg-profile-game-stats">{(catalog??[]).map(game=>{const row=perGameBySlug.get(game.slug);const art=GAMES.find(g=>g.id===game.slug);return <article key={game.slug} className="rg-profile-game-row"><div className="rg-profile-game-thumb">{art?<GameArt game={art} className="h-full w-full"/>:<Gamepad2/>}</div><div className="rg-profile-game-detail"><h3>{game.display_name}</h3><p>{row?.gamesPlayed??0} parties · {row?.wins??0} victoires</p></div><strong>{row?.winRate!=null?`${row.winRate}%`:"—"}</strong></article>})}</div></section>},{id:"friends",label:"Amis",content:<div>
             <p className="mb-3 font-display text-xs font-semibold uppercase tracking-[0.3em] text-violet">

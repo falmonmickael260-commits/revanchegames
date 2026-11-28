@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Camera, Check, Copy, Lock, Pencil, Quote } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Avatar } from "@/components/ui/Avatar";
+import { LevelNameBadges } from "./LevelNameBadges";
 import { AvatarCropper } from "./AvatarCropper";
 import { setPlayerTag, updateSignature, SIGNATURE_MAX_LENGTH } from "@/lib/social/api";
 import { PROFILE_MEDIA_ENABLED, PROFILE_MEDIA_PAUSED_MESSAGE } from "@/lib/profile-media";
@@ -22,8 +23,10 @@ export function ProfileEditor({
   initialAvatarUrl,
   initialPlayerTag,
   initialSignature,
+  xpLevel,revLevel,
 }: {
   userId: string;
+  xpLevel?:number|null;revLevel?:number|null;
   initialUsername: string;
   initialAvatarUrl: string | null;
   /** Phrase de présentation affichée sous le pseudonyme. */
@@ -285,10 +288,11 @@ export function ProfileEditor({
                 setNameError("");
                 setEditingName(true);
               }}
-              className="group flex items-center gap-1.5"
+              className="group rg-level-username flex items-center gap-1.5"
             >
               <p className="font-display text-lg font-semibold text-text">{username}</p>
               <Pencil className="h-3.5 w-3.5 text-text-faint transition-colors group-hover:text-cyan" />
+              <LevelNameBadges xp={xpLevel} rev={revLevel}/>
             </button>
           )}
           {nameError && <p className="mt-1 font-body text-xs text-violet-soft">{nameError}</p>}

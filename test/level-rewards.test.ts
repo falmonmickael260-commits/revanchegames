@@ -1,0 +1,2 @@
+import test from "node:test";import assert from "node:assert/strict";import {levelReward} from "../src/lib/level-rewards";
+test("rewards increase and cap",()=>{assert.equal(levelReward(1),0);assert.equal(levelReward(2),10);assert.equal(levelReward(10),50);assert.equal(levelReward(200),1000);assert.equal(levelReward(1000),1000);assert.equal(levelReward(1001),0);for(let n=3;n<=1000;n++)assert.ok(levelReward(n)>=levelReward(n-1))});
