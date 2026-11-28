@@ -13,7 +13,9 @@ import { VOICE_CAPACITY, type VoiceRoom } from "@/lib/voice-shared";
 import { useVoice } from "./VoiceProvider";
 import { VoiceSeats } from "./VoiceSeats";
 import { GiftLauncher } from "@/components/gifts/GiftLauncher";
-import { GiftMessageAttachment } from "@/components/gifts/GiftMessageAttachment";
+import { VoiceGiftCard } from "./VoiceGiftCard";
+import { VoiceRoomHeader } from "./VoiceRoomHeader";
+import { useWallet } from "@/lib/use-wallet";
 import type { ChatMessage } from "@/lib/chat-shared";
 
 function RoomPanel({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
@@ -52,6 +54,7 @@ export function ActiveVoiceRoom({ rooms, invite, inviting, sent, inviteError }: 
 }) {
   const { me, friends } = useSocial();
   const voice = useVoice();
+  const {balance}=useWallet(me?.id??null);
   const keyboardInset = useKeyboardInset();
   const [panel, setPanel] = useState<"participants" | "invite" | "rooms" | null>(null);
   const [viewing,setViewing]=useState<string|null>(null);
@@ -61,38 +64,24 @@ export function ActiveVoiceRoom({ rooms, invite, inviting, sent, inviteError }: 
   const giftMessages: ChatMessage[] = voice.giftEvents.map(gift => ({
     id: `gift:${gift.id}`, body: `${gift.senderName} a offert ${gift.gift.name} à ${gift.recipientName}.`,
     createdAt: gift.createdAt, userId: gift.senderId, username: gift.senderName,
-    avatarUrl: null, giftBatchId: gift.id,
+    avatarUrl: gift.senderAvatarUrl??null, giftBatchId: gift.id,
   }));
+  const giftsById=new Map(voice.giftEvents.map(event=>[event.id,event]));
   const roomMessages = [...voice.messages, ...giftMessages].sort((a,b) => a.createdAt.localeCompare(b.createdAt));
   const button = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border-soft bg-surface-raised px-3 text-xs font-semibold disabled:opacity-40";
   const speakers = voice.members.filter(member => member.speaking);
-  return <div className="rg-chat-page-stage rg-voice-room-stage rg-party-voice-room p-2 sm:p-4 lg:p-6" style={{ bottom: keyboardInset ? `${keyboardInset}px` : "var(--rg-bottom-nav-h)" }}>
+  return <div className="rg-chat-page-stage rg-voice-room-stage rg-party-voice-room rg-vocal-premium p-2 sm:p-4 lg:p-6" style={{ bottom: keyboardInset ? `${keyboardInset}px` : "var(--rg-bottom-nav-h)" }}>
     <section aria-label="Ta salle vocale" className="mx-auto flex h-full min-h-0 w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-cyan/25 bg-surface shadow-xl">
-      <header className="flex shrink-0 flex-col gap-2 border-b border-border-soft bg-gradient-to-r from-violet/15 to-cyan/5 px-3 py-2.5">
-        <div className="flex items-center gap-2">
-          <div className="min-w-0 flex-1"><h1 className="truncate font-display text-base font-semibold" title={room.title}>{room.title}</h1>
-            <p className="rg-voice-room-meta mt-0.5 text-[10px] text-text-faint">{room.visibility === "public" ? "Salle publique" : "Amis uniquement"} · {voice.members.length}/{VOICE_CAPACITY}</p>
-          </div>
-          <div className="rg-voice-room-secondary flex shrink-0 items-center gap-1">
-            <GiftLauncher meId={me.id} recipients={voice.members.filter(member => member.id !== me.id).map(member => ({ id: member.id, name: member.name }))} context="voice" roomId={room.id} />
-            <button type="button" onClick={() => setPanel("participants")} className={button + " min-w-11 gap-1 px-2"} aria-label={`Participants · ${voice.members.length}`} title={`Participants · ${voice.members.length}`} aria-haspopup="dialog"><Users className="h-4 w-4 text-cyan" /><span className="hidden sm:inline">Participants · </span>{voice.members.length}</button>
-            {canInvite && <button type="button" className={button + " h-11 w-11 shrink-0 px-0 text-cyan"} aria-label="Inviter des amis" title="Inviter des amis" onClick={() => setPanel("invite")} aria-haspopup="dialog"><UserPlus className="h-4 w-4" /></button>}
-          </div>
-          <button type="button" className={button + " h-11 w-11 shrink-0 px-0"} aria-label="Autres salons" title="Autres salons" onClick={() => setPanel("rooms")}><LayoutGrid className="h-4 w-4" /></button>
-        </div>
-      </header>
-      <div className="rg-voice-seats rg-party-voice-seats shrink-0 border-b border-border-soft bg-gradient-to-b from-violet/5 to-abyss/20 px-3 py-2">
-        <VoiceSeats members={voice.members} hostId={room.hostId} compact onMember={id=>setViewing(id)} onInvite={canInvite ? () => setPanel("invite") : undefined} />
-      </div>
+      <VoiceRoomHeader title={room.title} host={room.hostName} count={voice.members.length} privateRoom={room.visibility!=="public"} locked={room.locked} balance={balance} actions={<><button type="button" onClick={()=>setPanel("participants")} aria-label="Participants"><Users/> {voice.members.length}</button>{canInvite&&<button type="button" aria-label="Inviter des amis" onClick={()=>setPanel("invite")}><UserPlus/></button>}<button type="button" aria-label="Autres salons" onClick={()=>setPanel("rooms")}><LayoutGrid/></button></>}/>
+      <div className="rg-voice-seats rg-vocal-stage"><div className="rg-vocal-stage-caption"><span>LA SCÈNE</span><small>{speakers.length?speakers.map(m=>m.name).join(", ")+" parle":"8 places · micro à ton choix"}</small></div><VoiceSeats members={voice.members} hostId={room.hostId} compact onMember={id=>setViewing(id)} onInvite={canInvite?()=>setPanel("invite"):undefined}/></div>
       {voice.error && <p role="alert" className="shrink-0 px-3 py-1 text-xs text-rose-300">{voice.error}</p>}
       <section aria-label="Chat de la salle" className="flex min-h-0 flex-1 flex-col bg-abyss/40">
         <div className="rg-voice-chat-heading flex min-h-8 shrink-0 items-center justify-between gap-2 px-3 py-1 text-[10px]">
           <h2 className="shrink-0 font-semibold text-text-dim">Chat de la salle</h2>
           <p className="truncate text-text-faint" role="status">{voice.reconnecting ? "Reconnexion…" : speakers.length ? `${speakers.map(member => member.name).join(", ")} parle${speakers.length > 1 ? "nt" : ""}` : "Discussion éphémère"}</p>
         </div>
-        <ChatMessageList messages={roomMessages} me={me} loading={false} compact
-          renderAttachment={message => message.giftBatchId ? <GiftMessageAttachment id={message.giftBatchId} own={message.userId === me.id} /> : null} />
-        <ChatComposer me={me} sending={voice.sending} error={voice.chatError} onSend={voice.sendMessage} compact />
+        <ChatMessageList messages={roomMessages} me={me} loading={false} compact emptyMessage="Bienvenue au vocal ! Écris un message ou offre un cadeau." renderAttachment={message=>{const event=message.giftBatchId?giftsById.get(message.giftBatchId):undefined;return event?<VoiceGiftCard event={event}/>:null}}/>
+        <ChatComposer me={me} sending={voice.sending} error={voice.chatError} onSend={voice.sendMessage} compact leadingAction={<GiftLauncher meId={me.id} recipients={voice.members.filter(member=>member.id!==me.id).map(member=>({id:member.id,name:member.name}))} context="voice" roomId={room.id} onSent={()=>voice.refreshGifts()}/>}/>
       </section>
       <footer className="flex shrink-0 items-center gap-2 border-t border-border-soft p-2">
         <button type="button" className={button + " flex-1" + (voice.muted ? "" : " border-cyan/50 text-cyan")} onClick={() => void voice.toggleMic()} aria-label={voice.muted ? "Activer le micro" : "Couper le micro"}>{voice.muted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}{voice.muted ? "Micro coupé" : "Micro actif"}</button>

@@ -36,8 +36,7 @@ export async function GET(request: Request) {
       const sender = profile(batch.sender_id), recipient = profile(batch.recipient_id);
       const catalogGift = batch.gift![0];
       const presentation = giftPresentation({ ...catalogGift, price_coins: batch.unit_price });
-      const { price_coins: _price, ...gift } = catalogGift;
-      void _price;
+      const gift = {...catalogGift,price_coins:batch.unit_price};
       return {
       id: batch.id, gift, quantity: batch.quantity, senderId: batch.sender_id,
       senderName: sender?.username ?? "Joueur", senderAvatarUrl: sender?.avatar_url ?? null,
@@ -45,8 +44,9 @@ export async function GET(request: Request) {
       recipientAvatarUrl: recipient?.avatar_url ?? null,
       animationTier: catalogGift.animation_tier ?? presentation.tier,
       celebrationMessage: catalogGift.celebration_message || presentation.message,
-      totalRev: user.id === batch.recipient_id ? batch.total_rev : null,
-      totalReward: user.id === batch.recipient_id ? batch.total_reward : null,
+      totalRev: batch.total_rev,
+      totalReward: batch.total_reward,
+      roomId,roomSid:room.sid,
       createdAt: batch.created_at, context: batch.context,
     };}) }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) { return apiError(error); }

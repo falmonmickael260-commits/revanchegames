@@ -9,6 +9,7 @@ import { PlayerProfileLink } from "@/components/social/PlayerProfileLink";
 import { Avatar } from "@/components/ui/Avatar";
 import { requestPushDelivery } from "@/lib/push-client";
 import { useVoice } from "./VoiceProvider";
+import { VoiceRoomPreview } from "./VoiceRoomPreview";
 import { ActiveVoiceRoom } from "./ActiveVoiceRoom";
 import { VOICE_CAPACITY, type VoiceRoom } from "@/lib/voice-shared";
 
@@ -69,6 +70,7 @@ export function VoiceRooms() {
   };
 
   const button = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border-soft bg-surface-raised px-4 py-2 text-sm disabled:opacity-40";
+  if(process.env.NEXT_PUBLIC_RG_VISUAL_PREVIEW==="1")return <VoiceRoomPreview/>;
   if (voice.current && me) return <ActiveVoiceRoom key={voice.current.instanceId || voice.current.id} rooms={rooms} invite={invite} inviting={inviting} sent={sent} inviteError={inviteError} />;
   return <div className="rg-club-voice mx-auto max-w-5xl px-4 py-6 pb-52 sm:px-6 lg:px-8">
     <div className="rg-club-voice-stage"><div aria-hidden="true" className="rg-club-voice-waves"><Headphones/></div><PageHeader eyebrow="LE CLUB · VOCAL" title="Le lounge" subtitle="Un salon, des voix, un chat : retrouve tes amis ou fais de nouvelles rencontres." /></div>

@@ -32,6 +32,8 @@ export type GiftEvent = {
   totalReward: number | null;
   createdAt: string;
   context: "dm" | "voice";
+  roomId?:string|null;
+  roomSid?:string|null;
   animationTier?: "small" | "medium" | "prestige";
   celebrationMessage?: string;
   demo?: boolean;

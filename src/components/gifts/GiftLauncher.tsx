@@ -1,5 +1,6 @@
 "use client";
 
+import { createPortal } from "react-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Gift, X } from "lucide-react";
 import { useWallet } from "@/lib/use-wallet";
@@ -27,6 +28,7 @@ export function GiftLauncher({ meId, recipients, context, roomId, onSent, defaul
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const [error, setError] = useState("");
+  const sendingRef=useRef(false);
   const attempt = useRef<{ signature: string; id: string } | null>(null);
   const { balance, ready } = useWallet(meId);
   const selected = catalog?.gifts.find(gift => gift.id === giftId);
@@ -60,10 +62,10 @@ export function GiftLauncher({ meId, recipients, context, roomId, onSent, defaul
   }, [open, busy]);
 
   async function send() {
-    if (!selected || !receiver || busy || !catalog?.settings.enabled || !ready || balance === null || balance < total) return;
+    if (!selected || !receiver || busy || sendingRef.current || !catalog?.settings.enabled || !ready || balance === null || balance < total) return;
     const signature = `${receiver.id}:${selected.id}:${quantity}:${context}:${roomId ?? ""}`;
     if (attempt.current?.signature !== signature) attempt.current = { signature, id: crypto.randomUUID() };
-    setBusy(true); setError("");
+    sendingRef.current=true;setBusy(true); setError("");
     try {
       const response = await fetch("/api/gifts", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ recipientId: receiver.id, giftId: selected.id, quantity, context, roomId,
@@ -73,20 +75,20 @@ export function GiftLauncher({ meId, recipients, context, roomId, onSent, defaul
       window.dispatchEvent(new Event("rg:wallet-updated"));
       window.dispatchEvent(new Event("rg:messages-updated"));
       const eventResponse = await fetch(`/api/gifts/events?id=${encodeURIComponent(result.batch.id)}`, { cache: "no-store" }).catch(() => null);
-      if (eventResponse?.ok) celebrateGift(await eventResponse.json() as GiftEvent);
+      if(eventResponse?.ok){try{celebrateGift(await eventResponse.json() as GiftEvent)}catch{/* paiement déjà confirmé */}}
       attempt.current = null;
       setOpen(false);
       try { await onSent?.(result.batch.id, result.messageId ?? null); } catch { /* cadeau confirmé, signal complémentaire facultatif */ }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Envoi impossible. Réessaie.");
-    } finally { setBusy(false); }
+    } finally { sendingRef.current=false;setBusy(false); }
   }
 
   return <>
-    <button type="button" aria-label={label} title={label} className="rg-gift-launcher" onClick={() => { setOpen(true); setNow(Date.now()); setError(""); }}>
+    <button type="button" aria-label={label} title={label} className="rg-gift-launcher" disabled={!recipients.length} onClick={() => { setOpen(true); setNow(Date.now()); setError(""); }}>
       <Gift size={20} />
     </button>
-    {open && <div className="rg-gift-sheet-backdrop" onClick={event => { if (event.target === event.currentTarget && !busy) setOpen(false); }}>
+    {open && typeof document!=="undefined" && createPortal(<div className="rg-gift-sheet-backdrop" onClick={event => { if (event.target === event.currentTarget && !busy) setOpen(false); }}>
       <section role="dialog" aria-modal="true" aria-label={label} className="rg-gift-sheet">
         <header><div><span>{selfGift ? "UN CADEAU POUR MOI" : "UNE ATTENTION POUR UN AMI"}</span><h2>{label}</h2></div><button type="button" aria-label="Fermer" onClick={() => setOpen(false)} disabled={busy}><X size={20} /></button></header>
         <div className="rg-gift-sheet-content">
@@ -98,11 +100,11 @@ export function GiftLauncher({ meId, recipients, context, roomId, onSent, defaul
             <GiftArt src={gift.image_url} name={gift.name} animation={gift.animation_type} size={70} /><strong>{gift.name}</strong><span>{gift.price_coins} pièces</span>
           </button>)}</div>
           {selected && <div className="rg-gift-selection"><GiftArt src={selected.image_url} name={selected.name} animation={selected.animation_type} size={82} /><div><strong>{selected.name}</strong><span>Une attention pour {receiver?.name ?? "ton ami"}</span><small>{selected.celebration_message || giftPresentation(selected).message}</small></div></div>}
-          <div className="rg-gift-quantity"><span>Quantité</span><div>{[1,5,10,20].filter(value => value <= (catalog?.settings.max_quantity ?? 20)).map(value => <button key={value} type="button" disabled={busy} aria-pressed={quantity === value} onClick={() => { setQuantity(value); attempt.current = null; }}>×{value}</button>)}<input type="number" disabled={busy} aria-label="Quantité personnalisée" min="1" max={catalog?.settings.max_quantity ?? 20} value={quantity} onChange={event => { setQuantity(Math.max(1,Math.min(catalog?.settings.max_quantity ?? 20,Number(event.target.value)||1))); attempt.current = null; }} /></div></div>
+          <div className="rg-gift-quantity"><span>Quantité</span><div>{[1,5,10,20].filter(value => value <= (catalog?.settings.max_quantity ?? 20)).map(value => <button key={value} type="button" disabled={busy} aria-pressed={quantity === value} onClick={() => { setQuantity(value); attempt.current = null; }}>×{value}</button>)}<input type="number" disabled={busy} aria-label="Quantité personnalisée" min="1" max={catalog?.settings.max_quantity ?? 20} value={quantity} onChange={event => { setQuantity(Math.max(1,Math.min(catalog?.settings.max_quantity ?? 20,Math.floor(Number(event.target.value)||1)))); attempt.current = null; }} /></div></div>
           {error && <p role="alert" className="rg-gift-error">{error}</p>}
         </div>
         <footer><span>Total <strong>{total.toLocaleString("fr-FR")} pièces</strong></span><button type="button" onClick={() => void send()} disabled={busy || !catalog?.settings.enabled || !selected || !receiver || balance === null || balance < total}>{busy ? "Envoi…" : selfGift ? "M’offrir ce cadeau" : "Envoyer le cadeau"}</button></footer>
       </section>
-    </div>}
+    </div>,document.body)}
   </>;
 }

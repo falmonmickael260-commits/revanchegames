@@ -12,7 +12,7 @@ type VoiceState = {
   current: VoiceRoom | null; members: Member[]; busy: boolean; muted: boolean;
   reconnecting: boolean; error: string; needsAudio: boolean;
   messages: ChatMessage[]; sending: boolean; chatError: string;
-  giftEvents: GiftEvent[];
+  giftEvents: GiftEvent[]; refreshGifts:()=>Promise<void>;
   sendMessage: (body: string) => Promise<boolean>;
   join: (action: "create" | "join" | "joinInvitation", value: string, visibility?: "public" | "friends", passcode?: string) => Promise<void>;
   leave: () => void; toggleMic: () => Promise<void>; enableAudio: () => Promise<void>;
@@ -23,6 +23,8 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
   const { me } = useSocial();
   const connection = useRef<Room | null>(null);
   const epoch = useRef(0);
+  const giftRefreshRef=useRef<()=>Promise<void>>(async()=>{});
+  const refreshGifts=useCallback(()=>giftRefreshRef.current(),[]);
   const audio = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState<VoiceRoom | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
@@ -40,6 +42,7 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
 
   const leave = useCallback(() => {
     epoch.current++;
+    giftRefreshRef.current=async()=>{};
     const room = connection.current;
     connection.current = null;
     void room?.disconnect();
@@ -72,12 +75,11 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
           const response = await fetch(`/api/gifts/room?roomId=${encodeURIComponent(data.room.id)}`, { cache: "no-store" });
           if (!response.ok || connection.current !== live) return;
           const result = await response.json() as { events: GiftEvent[] };
-          setGiftEvents(previous => {
-            const known = new Set(previous.map(item => item.id));
-            return [...previous, ...result.events.filter(item => !known.has(item.id))].slice(-100);
-          });
+          setGiftEvents(previous => [...new Map([...previous,...result.events].map(item=>[item.id,item])).values()].sort((a,b)=>a.createdAt.localeCompare(b.createdAt)).slice(-100));
+          window.dispatchEvent(new Event("rg:wallet-updated"));
         } catch { /* historique conservé côté serveur, prochain retour visible */ }
       };
+      giftRefreshRef.current=refreshGiftEvents;
       const update = () => {
         if (connection.current !== live) return;
         setMembers([live.localParticipant, ...live.remoteParticipants.values()]
@@ -95,7 +97,9 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
             void fetch(`/api/gifts/events?id=${encodeURIComponent(value.id)}`, { cache: "no-store" }).then(async response => {
               if (!response.ok || connection.current !== live) return;
               const gift = await response.json() as GiftEvent;
-              setGiftEvents(previous => previous.some(item => item.id === gift.id) ? previous : [...previous, gift].slice(-100));
+              if(gift.context!=="voice"||gift.roomId!==data.room.id||gift.roomSid!==data.room.instanceId)return;
+              setGiftEvents(previous => [...new Map([...previous,gift].map(item=>[item.id,item])).values()].slice(-100));
+              if(gift.senderId===live.localParticipant.identity||gift.recipientId===live.localParticipant.identity)window.dispatchEvent(new Event("rg:wallet-updated"));
               if (gift.senderId !== live.localParticipant.identity) celebrateGift(gift);
             }).catch(() => {});
           } catch { /* signal invalide ignoré ; le serveur reste la source de vérité */ }
@@ -138,6 +142,8 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
     } finally { if (attempt === epoch.current) setBusy(false); }
   }, [busy, leave]);
 
+  useEffect(()=>{if(!current)return;const tick=()=>{if(document.visibilityState==="visible")void refreshGifts()};const timer=setInterval(tick,10000);document.addEventListener("visibilitychange",tick);return()=>{clearInterval(timer);document.removeEventListener("visibilitychange",tick)}},[current,refreshGifts]);
+
   const sendMessage = async (body: string) => {
     const live = connection.current;
     const text = body.trim();
@@ -171,7 +177,7 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
   };
 
   return <VoiceContext.Provider value={{ current, members, busy, muted, reconnecting, error, needsAudio, join, leave, toggleMic, enableAudio,
-    messages, giftEvents, sending, chatError, sendMessage }}>
+    messages, giftEvents, refreshGifts, sending, chatError, sendMessage }}>
     {children}
     <div ref={audio} className="hidden" aria-hidden="true" />
 
