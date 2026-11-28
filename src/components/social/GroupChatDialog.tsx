@@ -14,6 +14,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { PlayerProfileLink } from "./PlayerProfileLink";
 import { Avatar } from "@/components/ui/Avatar";
 import { useSocial } from "./SocialProvider";
 import { PresenceDot, presenceLabel } from "./PresenceDot";
@@ -270,17 +271,11 @@ export function GroupChatDialog({
                         key={message.id}
                         className={`flex items-start gap-2 ${own ? "flex-row-reverse text-right" : ""}`}
                       >
-                        <Avatar
-                          username={message.username}
-                          avatarUrl={message.avatarUrl}
-                          size="sm"
-                        />
+                        <PlayerProfileLink userId={message.userId} name={message.username}><Avatar username={message.username} avatarUrl={message.avatarUrl} size="sm"/></PlayerProfileLink>
                         <div
                           className={`flex min-w-0 max-w-[80%] flex-col gap-0.5 ${own ? "items-end" : "items-start"}`}
                         >
-                          <span className="truncate font-display text-xs font-semibold text-text-dim">
-                            {message.username}
-                          </span>
+                          <PlayerProfileLink userId={message.userId} name={message.username} className="truncate font-display text-xs font-semibold text-text-dim">{message.username}</PlayerProfileLink>
                           <p
                             className={`min-w-0 break-words rounded-xl px-3 py-1.5 font-body text-sm text-text ${
                               own
@@ -340,7 +335,7 @@ export function GroupChatDialog({
                     key={member.userId}
                     className="flex items-center gap-2.5 rounded-xl border border-border-soft bg-void px-3 py-2"
                   >
-                    <Avatar username={member.username} avatarUrl={member.avatarUrl} size="sm" />
+                    <PlayerProfileLink userId={member.userId} name={member.username}><Avatar username={member.username} avatarUrl={member.avatarUrl} size="sm"/></PlayerProfileLink>
                     <div className="min-w-0 flex-1">
                       <p className="flex items-center gap-1.5 truncate font-display text-sm font-semibold text-text">
                         {member.username}

@@ -92,12 +92,12 @@ export function PlayerCardDialog({
         role="dialog"
         aria-modal="true"
         aria-label="Fiche du joueur"
-        className="fixed inset-0 z-[65] flex items-end justify-center bg-void/75 p-3 backdrop-blur-sm sm:items-center"
+        className="fixed inset-0 z-[95] flex items-end justify-center bg-void/75 p-3 backdrop-blur-sm sm:items-center"
         onClick={(event) => {
           if (event.target === event.currentTarget) onClose();
         }}
       >
-        <div className="w-full max-w-xs rounded-2xl border border-border bg-surface p-4 shadow-[0_12px_48px_rgba(0,0,0,0.6)]">
+        <div className="rg-player-card-popup w-full max-w-xs rounded-2xl border border-border bg-surface p-4 shadow-[0_12px_48px_rgba(0,0,0,0.6)]">
           <div className="flex justify-end">
             <button
               type="button"
@@ -166,7 +166,7 @@ export function PlayerCardDialog({
 
                 {profile.relationship === "request_received" && (
                   <Link
-                    href="/friends"
+                    href="/friends?tab=requests"
                     onClick={onClose}
                     className="rounded-lg bg-gradient-to-r from-cyan to-violet px-4 py-2.5 font-display text-sm font-semibold text-void"
                   >

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Headphones, Lock } from "lucide-react";
 import { useSocial } from "@/components/social/SocialProvider";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PlayerProfileLink } from "@/components/social/PlayerProfileLink";
 import { Avatar } from "@/components/ui/Avatar";
 import { requestPushDelivery } from "@/lib/push-client";
 import { useVoice } from "./VoiceProvider";
@@ -85,7 +86,7 @@ export function VoiceRooms() {
       <p className="mt-1 text-sm text-text-dim">Découvre les salles publiques et les salles de tes amis.</p>
       {loading ? <p className="mt-4" role="status">Chargement des salles…</p> : rooms.length === 0 && !error ? <p className="mt-4 text-text-dim">Aucune salle ouverte. Crée la première !</p> : null}
       <div className="mt-4 grid gap-3 sm:grid-cols-2">{rooms.map(room => <section key={room.id} className={`rg-voice-listing${room.locked ? " is-locked" : ""}`}>
-        <div className="flex items-center gap-3"><Avatar username={room.hostName} avatarUrl={room.hostAvatar} /><div className="min-w-0 flex-1"><h3 className="truncate font-semibold">{room.title}</h3><p className="mt-1 text-xs text-text-dim">{room.hostName} · Hôte</p></div>{room.locked && <Lock className="h-4 w-4 shrink-0 text-violet-soft" aria-label="Code d’accès requis" />}</div>
+        <div className="flex items-center gap-3"><PlayerProfileLink userId={room.hostId} name={room.hostName}><Avatar username={room.hostName} avatarUrl={room.hostAvatar}/></PlayerProfileLink><div className="min-w-0 flex-1"><h3 className="truncate font-semibold">{room.title}</h3><PlayerProfileLink userId={room.hostId} name={room.hostName} className="mt-1 text-xs text-text-dim">{room.hostName} · Hôte</PlayerProfileLink></div>{room.locked && <Lock className="h-4 w-4 shrink-0 text-violet-soft" aria-label="Code d’accès requis" />}</div>
         <p className="my-3 text-xs text-text-dim">{room.visibility === "public" ? "Publique" : "Amis uniquement"} · {room.count}/{VOICE_CAPACITY} personnes{room.locked ? " · Code requis" : ""}</p>
         <button type="button" className={button + " w-full"} disabled={voice.busy || Boolean(voice.current) || room.count >= VOICE_CAPACITY} onClick={() => room.locked ? (setJoinPasscode(""), setJoiningRoom(room)) : void voice.join("join", room.id)}>{room.count >= VOICE_CAPACITY ? "Salle complète" : room.locked ? "Saisir le code" : "Rejoindre le vocal"}</button>
       </section>)}</div>

@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
+import { PlayerProfileLink } from "./PlayerProfileLink";
 import { FriendsDesignPreview } from "./FriendsDesignPreview";
 import { EmptyState } from "@/components/library/EmptyState";
 import { GAMES } from "@/data/games";
@@ -67,6 +68,7 @@ export function FriendsView() {
   const [filter,setFilter]=useState<"all"|"online"|"playing">("all");
   const [friendQuery,setFriendQuery]=useState("");
   const [menu,setMenu]=useState<string|null>(null);
+  const [confirm,setConfirm]=useState<{id:string;name:string;action:"block"|"remove"|"unblock"}|null>(null);
   // Dernier jeu de résultats reçu, avec la requête qui l'a produit : afficher
   // les deux ensemble évite de montrer des résultats périmés quand on efface,
   // et dispense de remettre l'état à zéro depuis un effet.
@@ -163,8 +165,8 @@ export function FriendsView() {
   const visibleFriends=[...friends].filter(friend=>(filter==="all"||(filter==="online"?friend.presence!=="offline":friend.presence==="in_game"))&&friend.username.toLocaleLowerCase().includes(friendQuery.trim().toLocaleLowerCase())).sort((a,b)=>Number(b.presence!=="offline")-Number(a.presence!=="offline")||Number(b.presence==="in_game")-Number(a.presence==="in_game")||a.username.localeCompare(b.username));
   return (
     <Shell>
-      <div className="rg-friends-hud"><div><span>MON CERCLE</span><strong>{friends.length} amis</strong><small>{activeFriends.length} connectés</small></div><Link href="/voice"><Headphones/><span>Vocal</span></Link><button type="button" onClick={()=>setTab("requests")}><Bell/><span>Demandes {incomingRequests.length>0&&<b>{incomingRequests.length}</b>}</span></button></div>
-      <div className="rg-friend-tabs" role="group" aria-label="Espaces amis">{([{id:"friends",label:"Amis",Icon:Users},{id:"requests",label:"Demandes",Icon:UserPlus},{id:"groups",label:"Groupes",Icon:MessageCircle},{id:"blocked",label:"Bloqués",Icon:ShieldOff}] as const).map(({id,label,Icon})=><button type="button" key={id} aria-pressed={tab===id} onClick={()=>{setTab(id);setMenu(null)}}><Icon/>{label}{id==="requests"&&incomingRequests.length>0&&<b>{incomingRequests.length}</b>}</button>)}</div>
+      <div className="rg-friends-hud rg-directory-hud"><div><span>MON CERCLE</span><strong>{friends.length} amis</strong><small>{activeFriends.length} connectés</small></div><Link href="/voice"><Headphones/><span>Vocal</span></Link><button type="button" onClick={()=>setTab("requests")}><Bell/><span>Demandes {incomingRequests.length>0&&<b>{incomingRequests.length}</b>}</span></button></div>
+      <div className="rg-friend-tabs" role="group" aria-label="Espaces amis">{([{id:"friends",label:"Confirmés",Icon:Users},{id:"requests",label:"Demandes",Icon:UserPlus},{id:"blocked",label:"Bloqués",Icon:ShieldOff},{id:"groups",label:"Groupes",Icon:MessageCircle}] as const).map(({id,label,Icon})=><button type="button" key={id} aria-pressed={tab===id} onClick={()=>{setTab(id);setMenu(null)}}><Icon/>{label}{id==="requests"&&incomingRequests.length>0&&<b>{incomingRequests.length}</b>}</button>)}</div>
       {error && (
         <p className="rounded-lg border border-violet/30 bg-violet/10 px-3 py-2 font-body text-sm text-violet-soft">
           {error}
@@ -204,10 +206,9 @@ export function FriendsView() {
                 key={result.id}
                 className="flex items-center gap-3 rounded-xl border border-border-soft bg-surface px-3 py-2.5"
               >
-                <Avatar username={result.username} avatarUrl={result.avatarUrl} size="sm" />
-                <span className="min-w-0 flex-1 truncate font-display text-sm font-semibold text-text">
+                <PlayerProfileLink userId={result.id} name={result.username} className="rg-directory-person"><Avatar username={result.username} avatarUrl={result.avatarUrl}/><span>
                   {result.username}
-                </span>
+                </span></PlayerProfileLink>
 
                 {result.relationship === "friend" && (
                   <span className="shrink-0 font-body text-xs text-text-faint">Déjà ami</span>
@@ -266,10 +267,9 @@ export function FriendsView() {
                 key={request.friendshipId}
                 className="flex items-center gap-3 rounded-xl border border-cyan/25 bg-surface px-3 py-2.5"
               >
-                <Avatar username={request.username} avatarUrl={request.avatarUrl} size="sm" />
-                <span className="min-w-0 flex-1 truncate font-display text-sm font-semibold text-text">
+                <PlayerProfileLink userId={request.id} name={request.username} className="rg-directory-person"><Avatar username={request.username} avatarUrl={request.avatarUrl}/><span>
                   {request.username}
-                </span>
+                </span></PlayerProfileLink>
                 <button
                   type="button"
                   disabled={busyId === request.friendshipId}
@@ -321,10 +321,9 @@ export function FriendsView() {
                 key={request.friendshipId}
                 className="flex items-center gap-3 rounded-xl border border-border-soft bg-surface px-3 py-2.5"
               >
-                <Avatar username={request.username} avatarUrl={request.avatarUrl} size="sm" />
-                <span className="min-w-0 flex-1 truncate font-body text-sm text-text-dim">
+                <PlayerProfileLink userId={request.id} name={request.username} className="rg-directory-person"><Avatar username={request.username} avatarUrl={request.avatarUrl}/><span>
                   {request.username} — en attente
-                </span>
+                </span></PlayerProfileLink>
                 <button
                   type="button"
                   disabled={busyId === request.id}
@@ -345,12 +344,7 @@ export function FriendsView() {
 
       {/* ---- Liste d'amis ---- */}
       {tab==="friends"&&<section className="rg-friend-subsection flex flex-col gap-3">
-        {activeFriends.length>0&&<div className="rg-friend-live"><h2><span/> Connectés maintenant</h2><div className="rg-friend-live-rail">{activeFriends.map(friend=><Link key={friend.id} href={`/profile/${friend.id}`}><span className="rg-friend-live-avatar"><Avatar username={friend.username} avatarUrl={friend.avatarUrl}/><PresenceDot status={friend.presence}/></span><strong>{friend.username}</strong><small>{friend.presence==="in_game"?"En partie":presenceLabel(friend.presence)}</small></Link>)}</div></div>}
-        <div className="rg-friend-search"><Search/><input placeholder="Rechercher dans mes amis" aria-label="Rechercher dans mes amis" value={friendQuery} onChange={e=>setFriendQuery(e.target.value)}/><button type="button" aria-label="Ajouter un ami" onClick={()=>setTab("requests")}><UserPlus/></button></div><div className="rg-friend-filters">{([{id:"all",label:"Tous"},{id:"online",label:"Connectés"},{id:"playing",label:"En partie"}] as const).map(item=><button type="button" key={item.id} aria-pressed={filter===item.id} onClick={()=>setFilter(item.id)}>{item.label}</button>)}</div>
-        <h2 className="font-display text-sm font-semibold uppercase tracking-[0.18em] text-text-faint">
-          Mes amis ({friends.length})
-        </h2>
-
+        <div className="rg-directory-controls"><div className="rg-friend-search"><Search/><input placeholder="Chercher un ami…" aria-label="Rechercher dans mes amis" value={friendQuery} onChange={e=>setFriendQuery(e.target.value)}/><button type="button" aria-label="Ajouter un ami" onClick={()=>setTab("requests")}><UserPlus/></button></div><div className="rg-friend-filters">{([{id:"all",label:`Tous · ${friends.length}`},{id:"online",label:`En ligne · ${activeFriends.length}`},{id:"playing",label:"En partie"}] as const).map(item=><button type="button" key={item.id} aria-pressed={filter===item.id} onClick={()=>setFilter(item.id)}>{item.label}</button>)}</div></div>
         {friends.length === 0 ? (
           <EmptyState
             icon={Users}
@@ -358,112 +352,13 @@ export function FriendsView() {
             message="Utilise l’onglet Demandes pour chercher un pseudonyme pour envoyer ta première demande. Tes amis seront les mêmes sur tous les jeux de la plateforme."
           />
         ) : (
-          <ul className="flex flex-col gap-2">
-            {visibleFriends.length===0&&<li className="rg-friend-empty">Aucun ami ne correspond à ce filtre.</li>}
-            {visibleFriends.map((friend) => {
-              const playing = gameName(friend.gameSlug);
-              return (
-                <li
-                  key={friend.friendshipId}
-                  className="rg-friend-member rg-friend-card"
-                >
-                  <Link href={`/profile/${friend.id}`} className="rg-friend-photo shrink-0" aria-label={`Profil de ${friend.username}`}>
-                    <Avatar username={friend.username} avatarUrl={friend.avatarUrl} /><PresenceDot status={friend.presence}/>
-                  </Link>
-
-                  <Link href={`/profile/${friend.id}`} className="min-w-0 flex-1 group">
-                    <p className="truncate font-display text-sm font-semibold text-text group-hover:text-cyan">
-                      {friend.username}
-                    </p>
-                    <p className="flex items-center gap-1.5 font-body text-[11px] text-text-faint">
-                      <PresenceDot status={friend.presence} />
-                      {playing ? `En partie — ${playing}` : presenceLabel(friend.presence)}
-                    </p>
-                  </Link>
-
-                  <button
-                    type="button"
-                    onClick={() => setChatting(friend)}
-                    aria-label={
-                      dmUnread.get(friend.id)
-                        ? `Discuter avec ${friend.username} — ${dmUnread.get(friend.id)} message${(dmUnread.get(friend.id) ?? 0) > 1 ? "s" : ""} non lu${(dmUnread.get(friend.id) ?? 0) > 1 ? "s" : ""}`
-                        : `Discuter avec ${friend.username}`
-                    }
-                    className="relative flex shrink-0 items-center gap-1.5 rounded-lg border border-border-soft px-2.5 py-1.5 font-display text-xs font-semibold text-text-dim transition-colors hover:border-border hover:text-text"
-                  >
-                    <MessageCircle className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">Chat</span>
-                    {Boolean(dmUnread.get(friend.id)) && (
-                      <span className="absolute -right-1 -top-1 flex min-w-[16px] items-center justify-center rounded-full bg-gradient-to-r from-cyan to-violet px-1 py-0.5 font-display text-[9px] font-bold leading-none text-void">
-                        {dmUnread.get(friend.id)}
-                      </span>
-                    )}
-                  </button>
-
-                  <button type="button" className="rg-friend-more" aria-label={`Plus d’actions pour ${friend.username}`} aria-expanded={menu===friend.id} onClick={()=>setMenu(menu===friend.id?null:friend.id)}><Ellipsis/></button>
-                  <div className="rg-friend-more-actions" hidden={menu!==friend.id}>
-                  <Link href={`/messages?with=${friend.id}&gift=1`}><Gift/> Cadeau</Link>
-                  {friend.presence === "offline" && (
-                    <button
-                      type="button"
-                      disabled={pinged.has(friend.id)}
-                      onClick={async () => {
-                        setPinged((set) => new Set(set).add(friend.id));
-                        const result = await inviteToPlatform(friend.id);
-                        if (result.ok) {
-                          void requestPushDelivery({ type: "platform_invite", toUserId: friend.id });
-                        } else {
-                          // Limite de fréquence ou relation entre-temps rompue :
-                          // on ne bloque pas définitivement le bouton pour une
-                          // tentative qui n'a pas abouti.
-                          setPinged((set) => {
-                            const next = new Set(set);
-                            next.delete(friend.id);
-                            return next;
-                          });
-                          setError(result.error);
-                        }
-                      }}
-                      aria-label={`Faire signe à ${friend.username} de nous rejoindre`}
-                      title="Inviter à nous rejoindre sur Revanche Games"
-                      className="flex shrink-0 items-center gap-1.5 rounded-lg p-1.5 text-text-faint transition-colors hover:bg-surface-raised hover:text-cyan disabled:opacity-40"
-                    >
-                      <Radio className="h-3.5 w-3.5" /> Faire signe
-                    </button>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => setInviting(friend)}
-                    aria-label={`Inviter ${friend.username} à jouer`}
-                    className="flex shrink-0 items-center gap-1.5 rounded-lg bg-gradient-to-r from-cyan to-violet px-2.5 py-1.5 font-display text-xs font-semibold text-void"
-                  >
-                    <Gamepad2 className="h-3.5 w-3.5" />
-                    <span>Inviter à jouer</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={busyId === friend.id}
-                    onClick={() => run(friend.id, () => removeFriend(friend.id))}
-                    aria-label={`Retirer ${friend.username} de mes amis`}
-                    className="shrink-0 rounded-lg p-1.5 text-text-faint transition-colors hover:bg-surface-raised hover:text-text-dim disabled:opacity-50"
-                  >
-                    <UserMinus className="h-4 w-4" /> Retirer
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={busyId === friend.id}
-                    onClick={() => run(friend.id, () => blockPlayer(friend.id))}
-                    aria-label={`Bloquer ${friend.username}`}
-                    className="shrink-0 rounded-lg p-1.5 text-text-faint transition-colors hover:bg-violet/15 hover:text-violet-soft disabled:opacity-50"
-                  >
-                    <ShieldOff className="h-4 w-4" /> Bloquer
-                  </button></div>
-                </li>
-              );
-            })}
+          <ul className="rg-directory-grid">
+          {visibleFriends.length===0&&<li className="rg-friend-empty">Aucun ami ne correspond à ce filtre.</li>}
+          {visibleFriends.map(friend=>{const playing=gameName(friend.gameSlug);return <li key={friend.friendshipId} className="rg-directory-card" data-presence={friend.presence}>
+            <Link href={`/profile/${friend.id}`} className="rg-directory-cover" aria-label={`Profil de ${friend.username}`}><Avatar username={friend.username} avatarUrl={friend.avatarUrl}/><span className="rg-directory-status"><PresenceDot status={friend.presence}/>{presenceLabel(friend.presence)}</span><div className="rg-directory-name"><strong>{friend.username}</strong>{playing&&<small>{playing}</small>}</div></Link>
+            <div className="rg-directory-actions"><button type="button" onClick={()=>setChatting(friend)} aria-label={`Message à ${friend.username}`}><MessageCircle/>{Boolean(dmUnread.get(friend.id))&&<b>{dmUnread.get(friend.id)}</b>}</button><button type="button" onClick={()=>setInviting(friend)} aria-label={`Inviter ${friend.username} à jouer`}><Gamepad2/></button><Link href={`/messages?with=${friend.id}&gift=1`} aria-label={`Offrir à ${friend.username}`}><Gift/></Link><button type="button" aria-label={`Plus d’actions pour ${friend.username}`} aria-expanded={menu===friend.id} onClick={()=>setMenu(menu===friend.id?null:friend.id)}><Ellipsis/></button></div>
+            {menu===friend.id&&<div className="rg-directory-extra">{friend.presence==="offline"&&<button type="button" disabled={pinged.has(friend.id)} onClick={async()=>{setPinged(s=>new Set(s).add(friend.id));const result=await inviteToPlatform(friend.id);if(result.ok)void requestPushDelivery({type:"platform_invite",toUserId:friend.id});else{setPinged(s=>{const n=new Set(s);n.delete(friend.id);return n});setError(result.error)}}}><Radio/> Faire signe</button>}<button type="button" onClick={()=>setConfirm({id:friend.id,name:friend.username,action:"remove"})}><UserMinus/> Retirer</button><button type="button" onClick={()=>setConfirm({id:friend.id,name:friend.username,action:"block"})}><ShieldOff/> Bloquer</button></div>}
+          </li>})}
           </ul>
         )}
       </section>}
@@ -481,14 +376,13 @@ export function FriendsView() {
                 key={player.id}
                 className="flex items-center gap-3 rounded-xl border border-border-soft bg-surface px-3 py-2.5"
               >
-                <Avatar username={player.username} avatarUrl={player.avatarUrl} size="sm" />
-                <span className="min-w-0 flex-1 truncate font-body text-sm text-text-dim">
+                <PlayerProfileLink userId={player.id} name={player.username} className="rg-directory-person"><Avatar username={player.username} avatarUrl={player.avatarUrl}/><span>
                   {player.username}
-                </span>
+                </span></PlayerProfileLink>
                 <button
                   type="button"
                   disabled={busyId === player.id}
-                  onClick={() => run(player.id, () => unblockPlayer(player.id))}
+                  onClick={() => setConfirm({id:player.id,name:player.username,action:"unblock"})}
                   className="shrink-0 rounded-lg border border-border-soft px-2.5 py-1 font-display text-xs font-semibold text-text-dim disabled:opacity-50"
                 >
                   Débloquer
@@ -499,6 +393,7 @@ export function FriendsView() {
         </section>
       )}
 
+      {confirm&&<div className="rg-directory-confirm-backdrop" onClick={e=>{if(e.target===e.currentTarget&&!busyId)setConfirm(null)}}><section role="dialog" aria-modal="true" aria-label="Confirmer l’action" className="rg-directory-confirm"><ShieldOff/><h2>{confirm.action==="block"?"Bloquer":confirm.action==="remove"?"Retirer":"Débloquer"} {confirm.name} ?</h2><p>{confirm.action==="block"?"Vous ne pourrez plus interagir tant que le blocage est actif.":confirm.action==="remove"?"Ce joueur sera retiré de ta liste d’amis.":"Ce joueur ne sera plus bloqué."}</p><div><button type="button" disabled={!!busyId} onClick={()=>setConfirm(null)}>Annuler</button><button type="button" disabled={!!busyId} onClick={async()=>{const {id,action}=confirm;await run(id,()=>action==="block"?blockPlayer(id):action==="remove"?removeFriend(id):unblockPlayer(id));setConfirm(null);setMenu(null)}}>Confirmer</button></div></section></div>}
       {inviting && (
         <InviteFriendDialog friend={inviting} onClose={() => setInviting(null)} />
       )}

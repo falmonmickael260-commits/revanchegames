@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { LayoutGrid, LogOut, Mic, MicOff, UserPlus, Users, Volume2, X } from "lucide-react";
+import { PlayerCardDialog } from "@/components/social/PlayerCardDialog";
 import { Avatar } from "@/components/ui/Avatar";
 import { ChatMessageList } from "@/components/chat/ChatMessageList";
 import { ChatComposer } from "@/components/chat/ChatComposer";
@@ -53,6 +54,7 @@ export function ActiveVoiceRoom({ rooms, invite, inviting, sent, inviteError }: 
   const voice = useVoice();
   const keyboardInset = useKeyboardInset();
   const [panel, setPanel] = useState<"participants" | "invite" | "rooms" | null>(null);
+  const [viewing,setViewing]=useState<string|null>(null);
   const room = voice.current;
   if (!room || !me) return null;
   const canInvite = room.visibility === "public" || room.hostId === me.id;
@@ -80,7 +82,7 @@ export function ActiveVoiceRoom({ rooms, invite, inviting, sent, inviteError }: 
         </div>
       </header>
       <div className="rg-voice-seats rg-party-voice-seats shrink-0 border-b border-border-soft bg-gradient-to-b from-violet/5 to-abyss/20 px-3 py-2">
-        <VoiceSeats members={voice.members} hostId={room.hostId} compact onMember={() => setPanel("participants")} onInvite={canInvite ? () => setPanel("invite") : undefined} />
+        <VoiceSeats members={voice.members} hostId={room.hostId} compact onMember={id=>setViewing(id)} onInvite={canInvite ? () => setPanel("invite") : undefined} />
       </div>
       {voice.error && <p role="alert" className="shrink-0 px-3 py-1 text-xs text-rose-300">{voice.error}</p>}
       <section aria-label="Chat de la salle" className="flex min-h-0 flex-1 flex-col bg-abyss/40">
@@ -99,25 +101,26 @@ export function ActiveVoiceRoom({ rooms, invite, inviting, sent, inviteError }: 
       </footer>
     </section>
     {panel && <RoomPanel key={panel} title={panel === "participants" ? `Participants · ${voice.members.length}/${VOICE_CAPACITY}` : panel === "invite" ? "Inviter des amis" : "Autres salons"} onClose={() => setPanel(null)}>
-      {panel === "participants" && <VoiceSeats members={voice.members} hostId={room.hostId} onInvite={canInvite ? () => setPanel("invite") : undefined} />}
+      {panel === "participants" && <VoiceSeats members={voice.members} hostId={room.hostId} onMember={id=>{setPanel(null);setViewing(id)}} onInvite={canInvite ? () => setPanel("invite") : undefined} />}
       {panel === "invite" && <>
         {inviteError && <p role="alert" className="mb-3 text-xs text-rose-300">{inviteError}</p>}
         {!friends.length && <p className="p-3 text-sm text-text-dim">Ajoute des amis depuis l’onglet Amis pour les inviter.</p>}
         <ul aria-label="Inviter des amis au vocal" className="space-y-2">{friends.map(friend => {
           const done = sent.has(`${room.id}:${room.instanceId}:${friend.id}`);
           return <li key={friend.id} className="flex items-center gap-2 rounded-xl bg-abyss/60 p-2">
-            <Avatar username={friend.username} avatarUrl={friend.avatarUrl} size="sm" /><span className="min-w-0 flex-1 truncate text-xs">{friend.username}</span>
+            <button type="button" className="flex min-w-0 flex-1 items-center gap-2 text-left" onClick={()=>{setPanel(null);setViewing(friend.id)}}><Avatar username={friend.username} avatarUrl={friend.avatarUrl} size="sm"/><span className="truncate text-xs">{friend.username}</span></button>
             <button type="button" className={button} disabled={Boolean(inviting) || done || voice.members.length >= VOICE_CAPACITY} onClick={() => void invite(friend.id)} aria-label={`Inviter ${friend.username} au vocal`}>{done ? "Envoyée" : inviting === friend.id ? "Envoi…" : "Inviter"}</button>
           </li>;
         })}</ul>
       </>}
       {panel === "rooms" && <>
         <ul className="space-y-2">{rooms.map(other => <li key={other.id} className="flex items-center gap-3 rounded-xl bg-abyss/60 p-3">
-          <Avatar username={other.hostName} avatarUrl={other.hostAvatar} size="sm" /><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{other.title}</p><p className="text-xs text-text-faint">{other.hostName} · {other.count}/{VOICE_CAPACITY}</p></div><span className="text-[10px] text-cyan">{other.id === room.id ? "Ta salle" : other.visibility === "public" ? "Publique" : "Amis"}</span>
+          <button type="button" onClick={()=>{setPanel(null);setViewing(other.hostId)}} aria-label={`Profil de ${other.hostName}`}><Avatar username={other.hostName} avatarUrl={other.hostAvatar} size="sm"/></button><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{other.title}</p><p className="text-xs text-text-faint">{other.hostName} · {other.count}/{VOICE_CAPACITY}</p></div><span className="text-[10px] text-cyan">{other.id === room.id ? "Ta salle" : other.visibility === "public" ? "Publique" : "Amis"}</span>
         </li>)}</ul>
         <p className="mt-3 text-xs text-text-faint">Quitte ton vocal pour rejoindre une autre salle.</p>
         <Link href="/friends" className="mt-2 inline-flex min-h-11 items-center text-sm text-cyan">Retrouver mes amis</Link>
       </>}
     </RoomPanel>}
+    {viewing&&<PlayerCardDialog userId={viewing} onClose={()=>setViewing(null)}/>}
   </div>;
 }

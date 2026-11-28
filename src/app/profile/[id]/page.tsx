@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { PlayerTabs } from "@/components/profile/PlayerTabs";
 import { GAMES } from "@/data/games";
 import { GameArt } from "@/components/library/GameArt";
+import { PlayerProfileLink } from "@/components/social/PlayerProfileLink";
 import { Avatar } from "@/components/ui/Avatar";
 import { EmptyState } from "@/components/library/EmptyState";
 import { createClient } from "@/lib/supabase/server";
@@ -186,10 +187,7 @@ async function FriendProfileContent({
                     key={friend.id}
                     className="rg-player-friend-tile"
                   >
-                    <Avatar username={friend.username} avatarUrl={friend.avatarUrl} />
-                    <span className="min-w-0 flex-1 truncate font-display text-sm font-semibold text-text">
-                      {friend.username}
-                    </span>
+                    <PlayerProfileLink userId={friend.id} name={friend.username} className="rg-player-friend-tile-content"><Avatar username={friend.username} avatarUrl={friend.avatarUrl}/><span>{friend.username}</span></PlayerProfileLink>
                   </li>
                 ))}
               </ul>
