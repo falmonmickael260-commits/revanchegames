@@ -14,6 +14,7 @@ import "./match-hall.css";
 import "./player-profile.css";
 import "./friends-mobile.css";
 import "./visited-profile.css";
+import "./media-cropper.css";
 
 const manrope = Manrope({
   variable: "--font-manrope",

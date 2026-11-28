@@ -1,0 +1,29 @@
+
+/* Native modal top layer, independent of profile stacking and scroll containers. */
+.rg-player-page .rg-profile-identity>.rg-profile-banner{z-index:0!important;pointer-events:none}
+.rg-player-page .rg-profile-identity>.rg-profile-banner button{pointer-events:auto;z-index:3;min-height:32px}
+.rg-player-page .rg-profile-hero-main{pointer-events:none}.rg-player-page .rg-profile-hero-main>*{pointer-events:auto}
+.rg-player-page .rg-profile-hero-main .rg-player-editor{pointer-events:none}.rg-player-page .rg-player-editor>*{pointer-events:auto}
+.rg-media-banner-error{color:#f7b7c8;font-size:12px;padding:8px 12px}
+.rg-media-dialog{position:fixed;inset:0;margin:auto;padding:0;width:min(calc(100% - 20px),480px);max-width:100%;max-height:calc(100dvh - 20px);border:1px solid #a87bcd;border-radius:20px;overflow:hidden;background:#251735;color:#fff;box-shadow:0 12px 60px #000b;z-index:200;overscroll-behavior:contain}
+.rg-media-dialog::backdrop{background:#090610df;backdrop-filter:blur(4px)}
+.rg-media-panel{display:flex;flex-direction:column;max-height:calc(100dvh - 22px);min-height:0}
+.rg-media-panel>header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 15px;border-bottom:1px solid #9a6eb044;flex:none}
+.rg-media-panel h2{font-size:18px;font-weight:900;line-height:1.2;color:#fff}.rg-media-panel header p{font-size:11px;color:#d7bce9;margin-top:3px}
+.rg-media-panel header button{display:grid;place-items:center;min-height:40px;min-width:40px;background:#ffffff0b;border-radius:10px;color:#fff}
+.rg-media-body{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:12px 15px}
+.rg-media-frame{position:relative;touch-action:none;user-select:none;cursor:grab;margin:auto;overflow:hidden;background:#100b19;border:2px solid #d6adfa;box-sizing:border-box}
+.rg-media-frame.is-avatar{width:min(100%,252px,42dvh);aspect-ratio:1;border-radius:50%}
+.rg-media-frame.is-banner{width:100%;aspect-ratio:8/3;border-radius:12px}
+.rg-media-frame canvas{display:block;width:100%;height:100%;pointer-events:none;touch-action:none}
+.rg-media-loading{position:absolute;inset:0;display:grid;place-items:center;color:#e3c9f8;font-size:12px}
+.rg-media-help{display:flex;align-items:center;justify-content:center;gap:5px;font-size:11px;color:#d4b8e9;margin:9px 0}.rg-media-help svg{width:15px;flex:none}
+.rg-media-controls{display:grid;gap:5px;border:0;padding:0;margin:0;min-width:0}.rg-media-controls label{display:grid;gap:0;min-width:0}.rg-media-controls label>span{display:flex;align-items:center;gap:5px;color:#e7d4f7;font-size:12px;font-weight:750}.rg-media-controls label svg{width:16px;height:16px}.rg-media-controls label b{margin-left:auto;color:#f5d6a0;font-size:11px}
+.rg-media-controls input[type=range]{appearance:auto;display:block;width:100%;height:30px;margin:0;accent-color:#c896fa;cursor:pointer;touch-action:pan-y}
+.rg-media-tools{display:flex;gap:8px}.rg-media-tools button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;flex:1;background:#442b5b;border:1px solid #b180d955;border-radius:10px;color:#f4e3ff;font-size:12px;font-weight:750}.rg-media-tools svg{width:16px;height:16px}
+.rg-media-error{padding:9px;border-radius:9px;background:#78364b;color:#fff;font-size:12px;margin:8px 0}
+.rg-media-panel footer{display:grid;grid-template-columns:1fr 1.65fr;gap:8px;padding:10px 12px max(12px,env(safe-area-inset-bottom));border-top:1px solid #9a6eb044;background:#251735;flex:none}
+.rg-media-panel footer button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:8px 6px;border-radius:11px;background:#49305f;color:#f4e5ff;font-size:13px;font-weight:850}
+.rg-media-panel footer button:last-child{background:linear-gradient(120deg,#d9a673,#ffdd9b);color:#32223c}.rg-media-panel footer svg{width:17px;height:17px}
+.rg-media-panel button:disabled,.rg-media-controls:disabled{opacity:.55}.rg-media-panel button:focus-visible,.rg-media-controls input:focus-visible{outline:2px solid #ffdc99;outline-offset:2px}
+@media(max-height:480px){.rg-media-frame.is-avatar{width:min(100%,160px,35dvh)}.rg-media-panel>header{padding:8px 12px}}

@@ -215,7 +215,7 @@ export function ProfileEditor({
     setAvatarError("");
 
     const form = new FormData();
-    form.append("file", blob, "avatar.webp");
+    form.append("file", blob, blob.type === "image/jpeg" ? "avatar.jpg" : "avatar.webp");
 
     let response: Response;
     try {
