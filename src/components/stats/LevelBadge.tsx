@@ -57,7 +57,7 @@ export function LevelBadge({
   // Pourcentage borné : une XP pile sur le seuil ne doit pas afficher 100 %
   // d'un niveau déjà franchi.
   const ratio = progress.xpForLevel > 0 ? progress.xpIntoLevel / progress.xpForLevel : 0;
-  const percent = Math.max(0, Math.min(100, Math.round(ratio * 100)));
+  const percent = progress.level>=1000?100:Math.max(0, Math.min(100, Math.round(ratio * 100)));
   const remaining = Math.max(0, progress.xpForLevel - progress.xpIntoLevel);
 
   return (
@@ -78,7 +78,7 @@ export function LevelBadge({
             {progress.xp.toLocaleString("fr-FR")} XP
           </p>
           <p className="mt-0.5 font-body text-[11px] text-text-faint">
-            {remaining === 0
+            {progress.level>=1000 ? "Niveau maximal atteint." : remaining === 0
               ? "Niveau suivant atteint à la prochaine partie."
               : `Encore ${remaining.toLocaleString("fr-FR")} XP pour le niveau ${progress.level + 1}.`}
           </p>
@@ -100,7 +100,7 @@ export function LevelBadge({
       </div>
 
       <p className="mt-1.5 font-body text-[11px] text-text-faint">
-        {progress.xpIntoLevel} / {progress.xpForLevel} XP dans ce niveau · 10 XP par partie,
+        {progress.level<1000&&`${progress.xpIntoLevel} / ${progress.xpForLevel} XP dans ce niveau · `}10 XP par partie validée,
         +15 par victoire, +5 par match nul.
       </p>
     </div>

@@ -1,2 +1,4 @@
-import test from "node:test";import assert from "node:assert/strict";import {levelReward} from "../src/lib/level-rewards";
+import test from "node:test";import assert from "node:assert/strict";import {levelReward,levelThreshold} from "../src/lib/level-rewards";
 test("rewards increase and cap",()=>{assert.equal(levelReward(1),0);assert.equal(levelReward(2),10);assert.equal(levelReward(10),50);assert.equal(levelReward(200),1000);assert.equal(levelReward(1000),1000);assert.equal(levelReward(1001),0);for(let n=3;n<=1000;n++)assert.ok(levelReward(n)>=levelReward(n-1))});
+
+test("both level curves have increasing marginal costs",()=>{for(const t of ["xp","rev"] as const){let previous=0;for(let l=2;l<=1000;l++){const cost=levelThreshold(t,l)-levelThreshold(t,l-1);assert.ok(cost>previous);previous=cost}}assert.equal(levelThreshold("rev",10),8700);assert.equal(levelThreshold("rev",1000),3535844850);assert.equal(levelThreshold("xp",1000),49950000)});

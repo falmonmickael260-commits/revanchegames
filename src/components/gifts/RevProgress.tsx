@@ -43,7 +43,8 @@ export function RevProgress({ userId, initial }: { userId: string; initial: RevP
     const timer = setTimeout(() => setLevelUp(false), 2100);
     return () => clearTimeout(timer);
   }, [levelUp]);
-  const total = Number(progress?.total_rev ?? 0);
+  if(!progress)return <section className="rg-rev-progress"><div className="rg-rev-heading">NIVEAU REV · —</div><p>Progression indisponible.</p></section>;
+  const total = Number(progress.total_rev);
   const start = Number(progress?.level_start ?? 0);
   const next = progress?.next_total == null ? null : Number(progress.next_total);
   const percent = next && next > start ? Math.max(0, Math.min(100, Math.round((total-start)/(next-start)*100))) : 100;

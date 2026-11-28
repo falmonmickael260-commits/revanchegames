@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Flag, UserCheck, UserPlus, X, Crown, MessageCircle, Gift } from "lucide-react";
+import { LevelNameBadges } from "@/components/profile/LevelNameBadges";
 import { Avatar } from "@/components/ui/Avatar";
 import { createClient } from "@/lib/supabase/client";
 import { sendFriendRequest } from "@/lib/social/api";
@@ -45,6 +46,7 @@ export function PlayerCardDialog({
 }) {
   const { refresh } = useSocial();
   const [profile, setProfile] = useState<PublicProfile | null>(null);
+  const [levels,setLevels]=useState<{xp:number|null;rev:number|null}>({xp:null,rev:null});
   const [banner,setBanner]=useState<string|null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -67,6 +69,7 @@ export function PlayerCardDialog({
       const row=data[0] as PublicProfile;
       setProfile(row);
       setLoading(false);
+      if(row.relationship==="friend"||row.relationship==="self"){const [xp,rev]=await Promise.all([supabase.rpc("player_progress",{p_user_id:userId}),supabase.rpc("get_rev_progress",{p_user_id:userId})]);if(!cancelled)setLevels({xp:xp.data?.[0]?.level??null,rev:rev.data?.[0]?.level??null})}
       if(PROFILE_MEDIA_ENABLED&&row.relationship==="friend"){const {data:cover}=await supabase.rpc("get_friend_banner",{p_user_id:userId});if(!cancelled&&typeof cover==="string")setBanner(cover)}
     })();
     return () => {
@@ -129,7 +132,7 @@ export function PlayerCardDialog({
 
               <p className="rg-quick-name mt-3 font-display text-base font-semibold text-text">
                 {profile.username}
-              </p>
+              </p>{profile.id===userId&&<LevelNameBadges xp={levels.xp} rev={levels.rev}/>}
               {profile.player_tag && (
                 <p className="font-body text-xs tracking-wide text-text-faint">
                   {formatPlayerTag(profile.player_tag)}
