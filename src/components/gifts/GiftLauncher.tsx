@@ -62,7 +62,7 @@ export function GiftLauncher({ meId, recipients, context, roomId, onSent, defaul
   }, [open, busy]);
 
   async function send() {
-    if (!selected || !receiver || busy || sendingRef.current || !catalog?.settings.enabled || !ready || balance === null || balance < total) return;
+    if (!selected || !receiver || !Number.isInteger(quantity) || busy || sendingRef.current || !catalog?.settings.enabled || !ready || balance === null || balance < total) return;
     const signature = `${receiver.id}:${selected.id}:${quantity}:${context}:${roomId ?? ""}`;
     if (attempt.current?.signature !== signature) attempt.current = { signature, id: crypto.randomUUID() };
     sendingRef.current=true;setBusy(true); setError("");

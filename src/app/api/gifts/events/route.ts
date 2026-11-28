@@ -42,10 +42,10 @@ export async function GET(request: Request) {
       recipientAvatarUrl: recipient?.avatar_url ?? null,
       animationTier: gift.animation_tier ?? presentation.tier,
       celebrationMessage: gift.celebration_message || presentation.message,
-      // Les montants réels ne sont visibles que par les deux participants directs.
-      // Les autres membres d'une salle vocale reçoivent uniquement la présentation publique.
-      totalRev: participant ? batch.total_rev : null,
-      totalReward: participant ? batch.total_reward : null,
+      // Only authorized room members or direct participants see the transaction outcome.
+      totalRev: batch.total_rev,
+      totalReward: batch.total_reward,
+      roomId: batch.room_id, roomSid: batch.room_sid,
       createdAt: batch.created_at, context: batch.context }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) { return apiError(error); }
 }

@@ -76,7 +76,7 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
           if (!response.ok || connection.current !== live) return;
           const result = await response.json() as { events: GiftEvent[] };
           setGiftEvents(previous => [...new Map([...previous,...result.events].map(item=>[item.id,item])).values()].sort((a,b)=>a.createdAt.localeCompare(b.createdAt)).slice(-100));
-          window.dispatchEvent(new Event("rg:wallet-updated"));
+          if(result.events.some(event=>event.senderId===live.localParticipant.identity||event.recipientId===live.localParticipant.identity))window.dispatchEvent(new Event("rg:wallet-updated"));
         } catch { /* historique conservé côté serveur, prochain retour visible */ }
       };
       giftRefreshRef.current=refreshGiftEvents;
