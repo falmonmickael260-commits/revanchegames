@@ -1,4 +1,5 @@
 "use client";
+import { FriendsClubArt } from "./FriendsClubArt";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -167,7 +168,7 @@ export function FriendsView() {
   const visibleFriends=[...friends].filter(friend=>(filter==="all"||(filter==="online"?friend.presence!=="offline":friend.presence==="in_game"))&&friend.username.toLocaleLowerCase().includes(friendQuery.trim().toLocaleLowerCase())).sort((a,b)=>Number(b.presence!=="offline")-Number(a.presence!=="offline")||Number(b.presence==="in_game")-Number(a.presence==="in_game")||a.username.localeCompare(b.username));
   return (
     <Shell>
-      <div className="rg-friends-hud rg-directory-hud"><div><span>MON CERCLE</span><strong>{friends.length} amis</strong><small>{activeFriends.length} connectés</small></div><Link href="/voice"><Headphones/><span>Vocal</span></Link><button type="button" onClick={()=>setTab("requests")}><Bell/><span>Demandes {incomingRequests.length>0&&<b>{incomingRequests.length}</b>}</span></button></div>
+      <FriendsClubArt onFind={()=>setTab("requests")}/><div className="rg-friends-hud rg-directory-hud"><div><span>MON CERCLE</span><strong>{friends.length} amis</strong><small>{activeFriends.length} connectés</small></div><Link href="/voice"><Headphones/><span>Vocal</span></Link><button type="button" onClick={()=>setTab("requests")}><Bell/><span>Demandes {incomingRequests.length>0&&<b>{incomingRequests.length}</b>}</span></button></div>
       <div className="rg-friend-tabs" role="group" aria-label="Espaces amis">{([{id:"friends",label:"Confirmés",Icon:Users},{id:"requests",label:"Demandes",Icon:UserPlus},{id:"blocked",label:"Bloqués",Icon:ShieldOff},{id:"groups",label:"Groupes",Icon:MessageCircle}] as const).map(({id,label,Icon})=><button type="button" key={id} aria-pressed={tab===id} onClick={()=>{setTab(id);setMenu(null)}}><Icon/>{label}{id==="requests"&&incomingRequests.length>0&&<b>{incomingRequests.length}</b>}</button>)}</div>
       {error && (
         <p className="rounded-lg border border-violet/30 bg-violet/10 px-3 py-2 font-body text-sm text-violet-soft">

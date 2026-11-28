@@ -52,3 +52,19 @@
 .rg-friends-mobile .rg-directory-person>span:first-child{width:42px;height:42px}
 @media(max-width:350px){.rg-friends-mobile .rg-directory-cover{grid-template-columns:40px minmax(0,1fr);gap:3px 5px;padding-inline:5px}.rg-friends-mobile .rg-directory-cover>span:first-child{width:40px!important;height:40px!important}.rg-friends-mobile .rg-directory-name strong{font-size:12px}}
 @media(min-width:650px){.rg-friends-mobile .rg-directory-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Illustrated club scene and restrained motion. No bigger friend cards. */
+.rg-friends-club-art{position:relative;isolation:isolate;overflow:hidden;border-radius:15px;min-height:110px;border:1px solid #c897dc75;background:radial-gradient(ellipse at 75% 20%,#b878d95c,transparent 58%),linear-gradient(115deg,#4d2c68,#22152e 60%);box-shadow:inset 0 1px #e8c1f144}
+.rg-club-art-scene{position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(90deg,#2c1b42 0%,#2c1b4299 45%,transparent 80%),url('/images/profile-cover-default.webp') center/cover}
+.rg-club-art-portrait{position:absolute;right:5%;top:-12%;bottom:-10%;width:45%;background:url('/images/premium-welcome.webp') center 35%/cover;mask-image:linear-gradient(90deg,transparent 0%,#000 26%,#000 92%,transparent 100%);opacity:.9}
+.rg-club-art-gem,.rg-club-art-star{position:absolute;object-fit:contain;filter:drop-shadow(0 3px 8px #f4c07877);animation:rgClubFloat 5s ease-in-out infinite}
+.rg-club-art-gem{width:53px;height:53px;right:5px;bottom:2px}.rg-club-art-star{width:37px;height:37px;right:36%;top:3px;animation-delay:-2s}
+.rg-club-art-sparks{position:absolute;right:8%;top:12%;color:#f9d99b;width:21px;height:21px;animation:rgClubFloat 4s ease-in-out infinite}
+.rg-club-art-copy{position:relative;padding:11px 12px;width:66%;background:linear-gradient(90deg,#21142c66,transparent)}
+.rg-club-art-copy>span{display:block;color:#ffdc9b;font-size:8px;letter-spacing:.13em;font-weight:900}.rg-club-art-copy>strong{display:block;font-size:17px;font-weight:950;line-height:1.12;margin:4px 0 8px;text-shadow:0 2px 6px #180e25}.rg-club-art-copy>div{display:flex;gap:5px}.rg-club-art-copy button,.rg-club-art-copy a{display:flex;align-items:center;gap:4px;min-height:31px;padding:4px 9px;border-radius:9px;font-size:10px;font-weight:850;white-space:nowrap;background:#613f7e;color:#ffe7fe;border:1px solid #c39de766}.rg-club-art-copy button{background:linear-gradient(120deg,#d4a36f,#f4c98f);color:#392546;border-color:#ffe0a2}.rg-club-art-copy svg{width:13px;height:13px}
+.rg-friends-mobile .rg-directory-card[data-presence="online"] .rg-directory-cover>span:first-child{box-shadow:0 0 0 2px #4e3164,0 0 9px #78dcb133}
+.rg-friends-mobile .rg-directory-card[data-presence="in_game"] .rg-directory-cover>span:first-child{box-shadow:0 0 0 2px #4e3164,0 0 10px #d4a3ff66;animation:rgClubPresence 3s ease-in-out infinite}
+.rg-friends-mobile .rg-directory-card[data-presence="in_game"] .rg-directory-status{color:#e1b5ff}.rg-friends-mobile .rg-directory-card[data-presence="online"] .rg-directory-status{color:#9eeac4}
+.rg-friends-mobile .rg-directory-actions>*:active{transform:scale(.94);background:#714a95}
+@keyframes rgClubFloat{50%{transform:translateY(-5px) rotate(3deg)}}@keyframes rgClubPresence{50%{box-shadow:0 0 0 2px #65408b,0 0 16px #cf91ff88}}
+@media(prefers-reduced-motion:reduce){.rg-club-art-gem,.rg-club-art-star,.rg-club-art-sparks,.rg-friends-mobile .rg-directory-card[data-presence="in_game"] .rg-directory-cover>span:first-child{animation:none}}
