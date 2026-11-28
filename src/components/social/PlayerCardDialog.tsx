@@ -1,5 +1,6 @@
 "use client";
 
+import { createPortal } from "react-dom";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Flag, UserCheck, UserPlus, X } from "lucide-react";
@@ -69,6 +70,8 @@ export function PlayerCardDialog({
     };
   }, [userId]);
 
+  useEffect(()=>{const key=(event:KeyboardEvent)=>{if(event.key==="Escape"&&!reporting)onClose()};document.addEventListener("keydown",key);return()=>document.removeEventListener("keydown",key)},[onClose,reporting]);
+
   async function add() {
     if (!profile) return;
     setBusy(true);
@@ -86,7 +89,7 @@ export function PlayerCardDialog({
     await refresh();
   }
 
-  return (
+  return createPortal(
     <>
       <div
         role="dialog"
@@ -217,6 +220,6 @@ export function PlayerCardDialog({
           onClose={() => setReporting(false)}
         />
       )}
-    </>
+    </>, document.body
   );
 }

@@ -338,7 +338,7 @@ export function GroupChatDialog({
                     <PlayerProfileLink userId={member.userId} name={member.username}><Avatar username={member.username} avatarUrl={member.avatarUrl} size="sm"/></PlayerProfileLink>
                     <div className="min-w-0 flex-1">
                       <p className="flex items-center gap-1.5 truncate font-display text-sm font-semibold text-text">
-                        {member.username}
+                        <PlayerProfileLink userId={member.userId} name={member.username}>{member.username}</PlayerProfileLink>
                         {member.role === "owner" && (
                           <Crown className="h-3.5 w-3.5 shrink-0 text-amber" />
                         )}

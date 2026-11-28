@@ -1,7 +1,6 @@
 "use client";
 
 import { Armchair, Crown, Mic, MicOff } from "lucide-react";
-import { PlayerProfileLink } from "@/components/social/PlayerProfileLink";
 import { Avatar } from "@/components/ui/Avatar";
 import { VOICE_CAPACITY } from "@/lib/voice-shared";
 import type { useVoice } from "./VoiceProvider";
@@ -26,7 +25,7 @@ export function VoiceSeats({ members, hostId, compact = false, onMember, onInvit
           {host && <Crown aria-label="Hôte" className={`absolute -top-2.5 left-1/2 -translate-x-1/2 fill-amber-300 text-amber-300 ${compact ? "h-3.5 w-3.5" : "h-5 w-5"}`} />}
           {member && <span className="absolute -bottom-0.5 -right-0.5 rounded-full border border-border-soft bg-abyss p-0.5">{member.muted ? <MicOff className="h-2.5 w-2.5 text-text-faint" /> : <Mic className="h-2.5 w-2.5 text-cyan" />}</span>}
         </button>
-        {member?<PlayerProfileLink userId={member.id} name={member.name} className="mt-1 w-full truncate text-[10px] font-semibold">{member.name}</PlayerProfileLink>:<span className="text-[10px] text-text-faint">Place {index+1}</span>}
+        {member?<button type="button" disabled={!onMember} onClick={()=>onMember?.(member.id)} className="mt-1 w-full truncate text-[10px] font-semibold" aria-label={`Profil de ${member.name}`}>{member.name}</button>:<span className="text-[10px] text-text-faint">Place {index+1}</span>}
         {!compact && <span className={`mt-0.5 text-[9px] ${member?.speaking ? "text-cyan" : "text-text-faint"}`}>{host ? "Hôte · " : ""}{state}</span>}
       </li>;
     })}

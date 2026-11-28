@@ -66,6 +66,7 @@ export function FriendsView() {
   const [query, setQuery] = useState("");
   const [tab,setTab]=useState<"friends"|"requests"|"groups"|"blocked">("friends");
   const [filter,setFilter]=useState<"all"|"online"|"playing">("all");
+  useEffect(()=>{const readTab=()=>{const t=new URLSearchParams(window.location.search).get("tab");if(t==="requests"||t==="blocked"||t==="groups"||t==="friends")setTab(t)};readTab();window.addEventListener("popstate",readTab);return()=>window.removeEventListener("popstate",readTab)},[]);
   const [friendQuery,setFriendQuery]=useState("");
   const [menu,setMenu]=useState<string|null>(null);
   const [confirm,setConfirm]=useState<{id:string;name:string;action:"block"|"remove"|"unblock"}|null>(null);
@@ -114,7 +115,7 @@ export function FriendsView() {
     setBusyId(null);
     if (!result.ok) {
       setError(result.error ?? "Action impossible.");
-      return;
+      return false;
     }
     await refresh();
     // La recherche affiche l'état de la relation : il vient de changer.
@@ -122,6 +123,7 @@ export function FriendsView() {
       const again = await searchPlayers(needle);
       if (again.ok) setFound({ needle, items: again.data });
     }
+    return true;
   }
 
   if(process.env.NEXT_PUBLIC_RG_VISUAL_PREVIEW==="1")return <FriendsDesignPreview/>;
@@ -393,7 +395,7 @@ export function FriendsView() {
         </section>
       )}
 
-      {confirm&&<div className="rg-directory-confirm-backdrop" onClick={e=>{if(e.target===e.currentTarget&&!busyId)setConfirm(null)}}><section role="dialog" aria-modal="true" aria-label="Confirmer l’action" className="rg-directory-confirm"><ShieldOff/><h2>{confirm.action==="block"?"Bloquer":confirm.action==="remove"?"Retirer":"Débloquer"} {confirm.name} ?</h2><p>{confirm.action==="block"?"Vous ne pourrez plus interagir tant que le blocage est actif.":confirm.action==="remove"?"Ce joueur sera retiré de ta liste d’amis.":"Ce joueur ne sera plus bloqué."}</p><div><button type="button" disabled={!!busyId} onClick={()=>setConfirm(null)}>Annuler</button><button type="button" disabled={!!busyId} onClick={async()=>{const {id,action}=confirm;await run(id,()=>action==="block"?blockPlayer(id):action==="remove"?removeFriend(id):unblockPlayer(id));setConfirm(null);setMenu(null)}}>Confirmer</button></div></section></div>}
+      {confirm&&<div className="rg-directory-confirm-backdrop" onClick={e=>{if(e.target===e.currentTarget&&!busyId)setConfirm(null)}}><section role="dialog" aria-modal="true" aria-label="Confirmer l’action" className="rg-directory-confirm"><ShieldOff/><h2>{confirm.action==="block"?"Bloquer":confirm.action==="remove"?"Retirer":"Débloquer"} {confirm.name} ?</h2>{error&&<p role="alert">{error}</p>}<p>{confirm.action==="block"?"Vous ne pourrez plus interagir tant que le blocage est actif.":confirm.action==="remove"?"Ce joueur sera retiré de ta liste d’amis.":"Ce joueur ne sera plus bloqué."}</p><div><button type="button" disabled={!!busyId} onClick={()=>setConfirm(null)}>Annuler</button><button type="button" disabled={!!busyId} onClick={async()=>{const {id,action}=confirm;if(await run(id,()=>action==="block"?blockPlayer(id):action==="remove"?removeFriend(id):unblockPlayer(id))){setConfirm(null);setMenu(null)}}}>Confirmer</button></div></section></div>}
       {inviting && (
         <InviteFriendDialog friend={inviting} onClose={() => setInviting(null)} />
       )}

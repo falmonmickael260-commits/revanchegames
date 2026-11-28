@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Bell, Check, Gamepad2, Gift, Radio, UserPlus, UserCheck, X, Users } from "lucide-react";
+import { PlayerCardDialog } from "./PlayerCardDialog";
 import { Avatar } from "@/components/ui/Avatar";
 import { useSocial } from "./SocialProvider";
 import { respondToFriendRequest } from "@/lib/social/api";
@@ -64,6 +65,7 @@ function describe(notification: PlatformNotification): { icon: typeof Bell; text
 export function NotificationCenter() {
   const { me, notifications, unreadCount, incomingRequests, markAllRead, refresh } = useSocial();
   const [open, setOpen] = useState(false);
+  const [viewing,setViewing]=useState<string|null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const panelRef = useRef<HTMLDivElement>(null);
@@ -175,11 +177,11 @@ export function NotificationCenter() {
                       }`}
                     >
                       {notification.actorUsername ? (
-                        <Avatar
+                        <button type="button" disabled={!notification.actorId} aria-label={`Profil de ${notification.actorUsername}`} onClick={()=>{setViewing(notification.actorId);setOpen(false)}} className="shrink-0"><Avatar
                           username={notification.actorUsername}
                           avatarUrl={notification.actorAvatarUrl}
                           size="sm"
-                        />
+                        /></button>
                       ) : (
                         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-raised">
                           <Icon className="h-4 w-4 text-text-faint" />
@@ -234,6 +236,7 @@ export function NotificationCenter() {
           </footer>
         </section>
       )}
+      {viewing&&<PlayerCardDialog userId={viewing} onClose={()=>setViewing(null)}/>}
     </div>
   );
 }

@@ -8,8 +8,6 @@ import { useState, useEffect, type ReactNode } from "react";
 import { GAMES } from "@/data/games";
 import { Avatar } from "@/components/ui/Avatar";
 import { useSocial } from "@/components/social/SocialProvider";
-import { InviteFriendDialog } from "@/components/social/InviteFriendDialog";
-import type { FriendEntry } from "@/lib/social/types";
 import { useRecentGames } from "@/lib/use-recent-games";
 import { useFavorites } from "@/lib/use-favorites";
 import { PublicGameRooms } from "./PublicGameRooms";
@@ -23,7 +21,6 @@ export function HomeView({ popularIds, newIds, progress }: { popularIds: string[
   const { me, ready, friends } = useSocial();
   const recent = useRecentGames(me?.id);
   const { favorites } = useFavorites();
-  const [inviting, setInviting] = useState<FriendEntry | null>(null);
   const online = friends.filter(friend => friend.presence === "online" || friend.presence === "in_game");
   const selection = [...new Set([...recent.map(game => game.id), ...favorites])].flatMap(id => available.filter(game => game.id === id)).slice(0, 4);
   const popular = popularIds.flatMap(id => available.filter(game => game.id === id));
@@ -65,6 +62,5 @@ export function HomeView({ popularIds, newIds, progress }: { popularIds: string[
     <div className="rg-launcher-zone rg-party-panel" hidden={zone!=="collection"}><HomeSection title={popular.length ? "Jeux populaires" : "À découvrir"} href="/library" detail="Tes jeux, à portée de main."><div className="rg-party-grid">{(popular.length ? popular : available).slice(0,6).map(game => <ClubGameButton key={game.id} game={game} />)}</div></HomeSection>
     {selection.length > 0 && <HomeSection title="Mes jeux" href="/recent" detail="Tes parties récentes, jeux ouverts et favoris."><div className="rg-party-grid">{selection.map(game => <ClubGameButton key={game.id} game={game} />)}</div></HomeSection>}{popular.length > 0 && <HomeSection title="Tendances" href="/library" detail="D’après les participations réellement enregistrées."><div className="rg-party-grid">{popular.slice(0, 4).map(game => <ClubGameButton key={game.id} game={game} />)}</div></HomeSection>}{newGames.length > 0 && <HomeSection title="Nouveautés" href="/new" detail="Les jeux ajoutés au catalogue ces 30 derniers jours."><div className="rg-party-grid">{newGames.slice(0, 4).map(game => <ClubGameButton key={game.id} game={game} />)}</div></HomeSection>}<div className="rg-home-shortcuts"><Link href="/shop"><ShoppingBag /><span>Boutique</span><small>Pièces et achats</small></Link><Link href="/favorites"><Heart /><span>Mes favoris</span><small>Mes jeux préférés</small></Link><Link href="/voice"><Headphones /><span>Salons vocaux</span><small>Retrouver ses amis</small></Link></div></div>
     <details className="rg-party-about"><summary>À propos de Revanche Games</summary><section className="rg-home-section" aria-labelledby="rg-about-title"><div className="rg-section-heading"><div><h2 id="rg-about-title">Revanche Games : joue, défie tes amis et prends ta revanche !</h2></div></div><p>Revanche Games (RevancheGames) rassemble des jeux de cartes, des quiz de culture générale, des jeux de société et des jeux de stratégie dans une plateforme francophone. Retrouve tes amis, découvre les salons multijoueurs et discute dans les salons vocaux, depuis ton navigateur sur ordinateur ou mobile.</p><p className="mt-2">Découvre les jeux disponibles : <Link className="rg-text-link" href="/jeux">Tous nos jeux</Link>, <Link className="rg-text-link" href="/categories/cartes">jeux de cartes en ligne</Link>, <Link className="rg-text-link" href="/categories/quiz">quiz entre amis</Link> et <Link className="rg-text-link" href="/communaute-francophone">communauté francophone en France, Suisse et Belgique</Link> · <Link className="rg-text-link" href="/suisse">Revanche Games Suisse</Link>.</p></section><div className="rg-home-footer"><Sparkles className="h-4 w-4" /> Revanche Games · Le plaisir de se retrouver. <Link className="rg-text-link" href="/jeux">Découvrir tous nos jeux en ligne</Link></div></details>
-    {inviting && <InviteFriendDialog friend={inviting} onClose={()=>setInviting(null)}/>}
   </div>;
 }
