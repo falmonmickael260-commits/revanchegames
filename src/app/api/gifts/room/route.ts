@@ -32,12 +32,14 @@ export async function GET(request: Request) {
       ? await service.from("profiles").select("id,username,avatar_url").in("id", ids)
       : { data: [] as { id: string; username: string; avatar_url: string | null }[] };
     const profile = (id: string) => profiles?.find(item => item.id === id);
-    return Response.json({ events: (batches ?? []).filter(batch => batch.gift?.length).reverse().map(batch => {
+    return Response.json({ events: (batches ?? []).reverse().flatMap(batch => {
       const sender = profile(batch.sender_id), recipient = profile(batch.recipient_id);
-      const catalogGift = batch.gift![0];
+      // PostgREST returns a to-one relationship as an object, not necessarily an array.
+      const catalogGift = Array.isArray(batch.gift) ? batch.gift[0] : batch.gift;
+      if(!catalogGift)return [];
       const presentation = giftPresentation({ ...catalogGift, price_coins: batch.unit_price });
       const gift = {...catalogGift,price_coins:batch.unit_price};
-      return {
+      return [{
       id: batch.id, gift, quantity: batch.quantity, senderId: batch.sender_id,
       senderName: sender?.username ?? "Joueur", senderAvatarUrl: sender?.avatar_url ?? null,
       recipientId: batch.recipient_id, recipientName: recipient?.username ?? "Joueur",
@@ -48,6 +50,6 @@ export async function GET(request: Request) {
       totalReward: batch.total_reward,
       roomId,roomSid:room.sid,
       createdAt: batch.created_at, context: batch.context,
-    };}) }, { headers: { "Cache-Control": "no-store" } });
+    }];}) }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) { return apiError(error); }
 }
