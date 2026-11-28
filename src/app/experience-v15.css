@@ -1,0 +1,63 @@
+/* V15: reusable launch experience; game iframe and session providers remain untouched. */
+.rg-launch-cinematic{position:absolute;inset:0;z-index:10;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:clamp(10px,3vh,28px) 16px;color:#f8edff;background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--rg-launch-accent) 28%,#20132f),#130c20 58%,#090711);text-align:center}
+.rg-launch-backdrop{position:absolute;inset:0;z-index:-3;opacity:.19;mask-image:linear-gradient(#000 0%,#0007 45%,transparent 90%);overflow:hidden}
+.rg-launch-backdrop .rg-game-art-title,.rg-launch-backdrop .rg-game-motion-sprite,.rg-launch-backdrop .rg-camouflip-cover-logo{display:none}
+.rg-launch-orbit{position:absolute;z-index:-1;left:50%;top:43%;width:min(90vw,440px);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
+.rg-launch-orbit i{position:absolute;inset:8%;border:1px solid color-mix(in srgb,var(--rg-launch-accent) 55%,transparent);border-radius:50%;box-shadow:0 0 25px color-mix(in srgb,var(--rg-launch-accent) 18%,transparent);animation:rg-launch-breathe 3s ease-in-out infinite}
+.rg-launch-orbit i:nth-child(2){inset:0;border-style:dashed;opacity:.3;animation:rg-launch-spin 30s linear infinite}
+.rg-launch-orbit i:nth-child(3){inset:20%;opacity:.4;animation-delay:-1s}
+.rg-launch-brand{display:flex;align-items:center;gap:6px;letter-spacing:.15em;font-size:10px;font-weight:900;color:#f2d5a5;flex:none}
+.rg-launch-brand svg{width:24px;height:24px;color:#ffd98b;filter:drop-shadow(0 0 8px #fbc26788)}
+.rg-launch-brand b{color:#d7b4ff}
+.rg-launch-center{display:flex;flex-direction:column;align-items:center;gap:10px;justify-content:center;min-height:0;width:min(100%,360px)}
+.rg-launch-card{position:relative;width:min(78vw,288px,48vh);aspect-ratio:16/10;border-radius:20px;border:1px solid color-mix(in srgb,var(--rg-launch-accent) 70%,#ffe4b2);overflow:hidden;box-shadow:0 0 0 5px #ffffff08,0 0 36px color-mix(in srgb,var(--rg-launch-accent) 42%,transparent),0 22px 40px #0008;animation:rg-launch-reveal .38s ease-out both}
+.rg-launch-card-art{position:absolute;inset:0}
+.rg-launch-card-gloss{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#ffffff12,transparent 35%,#080510aa 100%)}
+.rg-launch-card-caption{position:absolute;bottom:7px;left:9px;display:flex;align-items:center;gap:4px;font-size:8px;font-weight:900;letter-spacing:.12em;color:#ffe8b7;text-shadow:0 1px 5px #000}
+.rg-launch-card-caption svg{width:12px;height:12px}
+.rg-launch-card .rg-game-art-title{display:none}
+.rg-launch-fallback{height:100%;display:grid;place-content:center;justify-items:center;background:radial-gradient(#734699,#20112f);color:#ffd68f}
+.rg-launch-fallback svg{width:38px;height:38px}.rg-launch-fallback b{font-size:64px;line-height:1;font-family:Georgia,serif;text-shadow:0 0 22px #ffc78b8a}
+.rg-launch-title small{font-size:9px;letter-spacing:.26em;color:#f0c98e;font-weight:950}
+.rg-launch-title h1{font-size:clamp(22px,6vw,36px);line-height:1.13;font-weight:950;margin:3px 0;color:#fff4df;letter-spacing:-.03em}
+.rg-launch-title p{font-size:12px;color:#ddc5ea;line-height:1.4;margin:0}
+.rg-launch-meta{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;font-size:10px;color:#e6d3f0}
+.rg-launch-meta svg{width:13px;height:13px;color:#ffc989}.rg-launch-meta span{display:inline-flex;align-items:center;gap:4px;border-left:1px solid #ffffff25;padding-left:7px;margin-left:4px}
+.rg-launch-progress{height:5px;width:min(230px,80%);background:#ffffff13;border-radius:99px;overflow:hidden;margin-top:3px}
+.rg-launch-progress i{display:block;width:40%;height:100%;border-radius:99px;background:linear-gradient(90deg,transparent,var(--rg-launch-accent),#ffe4ad);animation:rg-launch-progress 1.65s ease-in-out infinite}
+.rg-launch-state{font-size:12px;font-weight:850;color:#f7dca8;min-height:18px}
+.rg-launch-state span{display:inline-block;margin-left:3px;letter-spacing:.12em}
+.rg-launch-subtitle{font-size:10px;color:#c2accf;max-width:250px;line-height:1.4;margin:0}
+.rg-launch-back{display:inline-flex;align-items:center;gap:4px;justify-content:center;min-height:40px;padding:4px 12px;border:1px solid #e6bfff44;border-radius:10px;background:#ffffff09;color:#f4dafa;font-size:12px;font-weight:750}.rg-launch-back svg{width:16px;height:16px}
+.rg-launch-footer{font-size:9px;color:#b29ac2;display:flex;align-items:center;gap:7px;flex:none;letter-spacing:.04em}
+.rg-launch-footer span{width:18px;height:1px;background:#d3b1e44f}
+@keyframes rg-launch-spin{to{transform:rotate(360deg)}}
+@keyframes rg-launch-breathe{50%{transform:scale(1.07);opacity:.5}}
+@keyframes rg-launch-reveal{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes rg-launch-progress{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
+.rg-experience-gamebar{background:linear-gradient(120deg,#24162e,#140d20)!important;border-bottom:1px solid #d5ab7755!important;padding-left:max(7px,var(--rg-safe-left));padding-right:max(7px,var(--rg-safe-right));color:#f7e5ff}
+.rg-experience-gamebar button{color:#ebd1f6;min-height:36px}
+.rg-experience-game-title{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;gap:2px;color:#ffe8bc}
+.rg-experience-game-title small{font-size:7px;letter-spacing:.08em;color:#bca2d4;font-weight:850;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.rg-experience-game-title span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:900}
+.rg-experience-resume{max-width:min(75vw,290px);border-color:#c49ae277!important;background:linear-gradient(110deg,#3b2154,#23142f)!important;box-shadow:0 5px 24px #10071eb0,0 0 14px #b65bff30!important}
+.rg-experience-resume-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.rg-experience-resume>svg:last-child{color:#ffdaa1;fill:#ffdaa1}
+.rg-premium-nav>a .rg-nav-icon{transition:transform .16s ease,filter .16s ease}
+.rg-premium-nav>a:active .rg-nav-icon{transform:scale(.89);filter:brightness(1.25)}
+.rg-premium-nav>a.is-active:not(.rg-premium-central) .rg-nav-icon{animation:rg-nav-pop .22s ease-out}
+@keyframes rg-nav-pop{0%{transform:scale(.92)}65%{transform:scale(1.08)}100%{transform:scale(1)}}
+.rg-experience-preview{padding:10px 12px 24px;color:#f6e5ff}
+.rg-experience-demo-intro{display:grid;gap:7px;padding:16px 3px 14px}.rg-experience-demo-intro>svg{color:#f3cd95;width:30px;height:30px}
+.rg-experience-demo-intro small{font-weight:900;letter-spacing:.15em;font-size:9px;color:#e8c68a}
+.rg-experience-demo-intro h1{font-size:28px;font-weight:950;line-height:1.1;color:#ffe2ae}
+.rg-experience-demo-intro p{font-size:12px;line-height:1.45;color:#d9c4e7}
+.rg-experience-demo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.rg-experience-demo-grid button{overflow:hidden;min-width:0;background:#39244d;border:1px solid #ba8ddc66;border-radius:12px;text-align:left}
+.rg-experience-demo-grid button>span{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:8px;font-size:11px;color:#ffe0ac}
+.rg-experience-demo-bar{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:6px 9px;background:#29183c;border:1px solid #a87bb855;border-radius:12px 12px 0 0;min-height:36px}.rg-experience-demo-bar button{display:grid;place-items:center;width:34px;height:34px}.rg-experience-demo-bar strong{font-size:12px;color:#ffe3b2}.rg-experience-demo-bar small{font-size:8px;color:#cfb4e8}
+.rg-experience-demo-stage{position:relative;min-height:480px;height:calc(100dvh - var(--rg-header-h) - var(--rg-bottom-nav-h) - 85px);border:1px solid #a87bb855;border-top:0;border-radius:0 0 16px 16px;overflow:hidden}
+@media(min-width:650px){.rg-experience-preview{max-width:600px;margin:auto}.rg-experience-demo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-height:500px){.rg-launch-cinematic{padding:6px 12px}.rg-launch-center{gap:4px}.rg-launch-card{width:min(160px,35vh);border-radius:12px}.rg-launch-title h1{font-size:21px}.rg-launch-footer{display:none}.rg-launch-subtitle{font-size:9px}.rg-launch-back{min-height:32px}.rg-launch-brand svg{width:18px;height:18px}}
+@media(max-width:340px){.rg-experience-gamebar{gap:3px}.rg-experience-game-title small{display:none}.rg-experience-game-title span{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.rg-launch-cinematic *,.rg-premium-nav>a.is-active .rg-nav-icon{animation:none!important;transition:none!important}.rg-launch-progress i{width:65%;opacity:.7}}

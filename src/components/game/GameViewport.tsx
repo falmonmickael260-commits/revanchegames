@@ -1,5 +1,6 @@
 "use client";
 
+import { GameLoadingScreen } from "./GameLoadingScreen";
 import { VoiceGameControl } from "@/components/voice/VoiceDock";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -279,7 +280,7 @@ export function GameViewport() {
           hauteur sur mobile et 240 px de largeur sur ordinateur. */}
       {onThisGame && (
         <div
-          className="fixed inset-x-0 top-0 z-30 flex items-center gap-2 border-b border-border-soft bg-void/85 px-2 backdrop-blur-lg sm:px-3"
+          className="rg-experience-gamebar fixed inset-x-0 top-0 z-30 flex items-center gap-2 border-b border-border-soft bg-void/85 px-2 backdrop-blur-lg sm:px-3"
           style={{
             height: "var(--rg-game-bar-h)",
             paddingTop: "var(--rg-safe-top)",
@@ -295,9 +296,7 @@ export function GameViewport() {
             <span className="hidden sm:inline">Plateforme</span>
           </button>
 
-          <p className="min-w-0 flex-1 truncate text-center font-display text-sm font-semibold text-text">
-            {active.name}
-          </p>
+          <p className="rg-experience-game-title min-w-0 flex-1 truncate text-center font-display text-sm font-semibold text-text"><small>REVANCHE GAMES</small><span>{active.name}</span></p>
 
           <div className="flex shrink-0 items-center gap-0.5">
             {active.identity && <span className="hidden sm:inline-flex"><Avatar username={active.identity.username} avatarUrl={active.identity.avatarUrl} size="sm" /></span>}
@@ -360,14 +359,7 @@ export function GameViewport() {
         aria-hidden={!onThisGame}
         style={onThisGame ? undefined : { top: "var(--rg-game-bar-h)" }}
       >
-        {!loaded && (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-void">
-            <span className="h-8 w-8 animate-spin rounded-full border-2 border-border border-t-cyan" />
-            <p className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-text-faint">
-              Chargement de {active.name}
-            </p>
-          </div>
-        )}
+        {!loaded && <GameLoadingScreen key={activeKey} slug={active.slug} name={active.name} onBack={minimize}/>}
 
         {/* `key` sur le jeu ET le salon : changer de l'un ou de l'autre crée
             bien une iframe neuve, alors que revenir sur la même partie la

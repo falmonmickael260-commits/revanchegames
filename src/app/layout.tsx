@@ -18,6 +18,7 @@ import "./media-cropper.css";
 import "./voice-premium.css";
 import "./club-v13.css";
 import "./header-fit.css";
+import "./experience-v15.css";
 
 const manrope = Manrope({
   variable: "--font-manrope",

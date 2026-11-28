@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { GAMES } from "@/data/games";
 import { createPlatformToken } from "@/lib/platform-token";
 import { createClient } from "@/lib/supabase/server";
+import { GameLoadingScreen } from "@/components/game/GameLoadingScreen";
 import { GameMount } from "@/components/game/GameMount";
 import { loadGameAdmission } from '@/lib/game-connector/platform';
 import { canPublishGame, loadPublicGameAdmission } from '@/lib/game-connector/public-rooms';
@@ -49,9 +50,7 @@ export default function PlayGamePage({
  */
 function GameBoot() {
   return (
-    <div className="rg-game-stage items-center justify-center">
-      <span className="h-8 w-8 animate-spin rounded-full border-2 border-border border-t-cyan" />
-    </div>
+    <div className="rg-game-stage"><GameLoadingScreen /></div>
   );
 }
 

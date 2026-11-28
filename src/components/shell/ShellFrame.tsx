@@ -44,6 +44,14 @@ export function ShellFrame({ children }: { children: React.ReactNode }) {
     if (!pathname.startsWith("/play/")) mainRef.current?.scrollTo({ top: 0, behavior: "instant" });
   }, [pathname]);
 
+  // Brief compositor-only reveal; do not remount pages, game frames or voice/chat providers.
+  const previousPath=useRef(pathname);
+  useEffect(()=>{
+    const previous=previousPath.current;previousPath.current=pathname;
+    if(previous===pathname||pathname.startsWith("/play/")||pathname.startsWith("/voice")||pathname.startsWith("/chat")||pathname.startsWith("/messages")||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    const animation=mainRef.current?.animate([{opacity:0.72},{opacity:1}],{duration:160,easing:"ease-out"});
+    return()=>animation?.cancel();
+  },[pathname]);
   const immersive = pathname.startsWith("/play/");
   // La page /chat tient son propre abonnement sur le même salon : le chat
   // flottant s'y met en retrait pour ne pas doubler messages et connexion.
@@ -78,7 +86,7 @@ export function ShellFrame({ children }: { children: React.ReactNode }) {
           // sur ordinateur où la navigation latérale prend le relais.
           style={immersive ? undefined : { paddingBottom: "var(--rg-bottom-nav-h)" }}
         >
-          {process.env.NEXT_PUBLIC_RG_VISUAL_PREVIEW === "1" && <div className="rg-preview-notice" role="note">APERÇU V5 · MATCHMAKING · Comptes, parties et transactions réels désactivés</div>}
+          {process.env.NEXT_PUBLIC_RG_VISUAL_PREVIEW === "1" && <div className="rg-preview-notice" role="note">APERÇU V15 · EXPÉRIENCE MOBILE · Comptes, parties et transactions réels désactivés</div>}
           {children}
         </main>
       </div>
