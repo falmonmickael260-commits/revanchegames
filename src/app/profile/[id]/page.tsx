@@ -180,13 +180,13 @@ async function FriendProfileContent({
             {!profile.friends || profile.friends.length === 0 ? (
               <p className="font-body text-sm text-text-faint">Pas encore d&apos;amis sur la plateforme.</p>
             ) : (
-              <ul className="flex flex-col gap-2">
+              <ul className="rg-player-friend-grid">
                 {profile.friends.map((friend) => (
                   <li
                     key={friend.id}
-                    className="flex items-center gap-3 rounded-xl border border-border-soft bg-surface px-3 py-2.5"
+                    className="rg-player-friend-tile"
                   >
-                    <Avatar username={friend.username} avatarUrl={friend.avatarUrl} size="sm" />
+                    <Avatar username={friend.username} avatarUrl={friend.avatarUrl} />
                     <span className="min-w-0 flex-1 truncate font-display text-sm font-semibold text-text">
                       {friend.username}
                     </span>
