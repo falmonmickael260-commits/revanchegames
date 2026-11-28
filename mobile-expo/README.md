@@ -1,3 +1,15 @@
-# Prototype iOS Revanche Games
+# Test iPhone Revanche Games
+Le prototype ouvre exclusivement la plateforme officielle dans la vue principale (les jeux HTTPS intégrés restent autorisés en sous-frames). Les identifiants Revanche Games habituels sont saisis sur le site officiel, jamais dans le code Expo. Les actions effectuées sur le site sont réelles : ne pas tester les achats. Les redirections externes, dont les paiements et certains modes OAuth, sont volontairement bloquées dans ce prototype. Notifications push, microphone et jeux intégrés restent à vérifier sur appareil.
 
-SDK 58. Le prototype charge uniquement l'aperçu V15, sans services réels. Node >= 22.13. Depuis ce dossier : `npm install`, `npm run setup`, `npm run check`, puis `npx expo login` et `npm run tunnel`. Expo Go sur iPhone doit être compatible SDK 58 et connecté au même compte Expo que le CLI. La version App Store d'Expo Go s'arrête au SDK 54. Pour TestFlight, disposer d'un compte Apple Developer actif, exécuter `npx eas-cli@latest build:configure` puis `npx eas-cli@latest build --platform ios --profile production` et `npx eas-cli@latest submit --platform ios --latest`. Aucun binaire ni test iPhone n'a été exécuté. Ne jamais partager les mots de passe. Les dépendances natives doivent être résolues par expo install avant compilation.
+## Démarrage
+Installer Node.js 22.13+ compatible avec l'ordinateur, puis depuis mobile-expo :
+```sh
+npm install
+npx expo install --fix
+npx expo install --check
+npx expo login
+npx expo start --tunnel
+```
+Le projet cible SDK 58. L'Expo Go iPhone doit supporter cette version ; vérifier dans l'application. Pour un serveur de développement iOS, Expo Go et Expo CLI doivent utiliser le même compte Expo, distinct du compte Revanche Games. Laisser le serveur de développement ouvert. Ne pas partager les identifiants d'un compte personnel.
+
+Aucun serveur Expo, QR code, binaire ni test iPhone n'a été exécuté. Aucun déploiement Railway ou changement Supabase requis.
