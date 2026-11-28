@@ -244,8 +244,8 @@ export function ProfileEditor({
   }
 
   return (
-    <div className="rg-profile-editor flex flex-col gap-3">
-      <div className="flex items-center gap-4">
+    <div className="rg-profile-editor rg-player-editor flex flex-col gap-3">
+      <div className="rg-player-editor-main flex items-center gap-4">
         <div className="relative shrink-0">
           <Avatar username={username} avatarUrl={avatarUrl} />
           <button
@@ -368,7 +368,7 @@ export function ProfileEditor({
       </div>
 
       {/* ---- Signature ---- */}
-      <div className="rounded-xl border border-border-soft bg-surface px-4 py-3.5">
+      <div className="rg-player-signature rounded-xl border border-border-soft bg-surface px-4 py-3.5">
         {editingSignature ? (
           <div className="flex flex-col gap-2">
             <label className="flex flex-col gap-1.5">

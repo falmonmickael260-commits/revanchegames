@@ -2,9 +2,11 @@ import { PROFILE_MEDIA_ENABLED } from "@/lib/profile-media";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import Link from "next/link";
-import { ArrowLeft, Gamepad2, Lock, Trophy, Target, Users } from "lucide-react";
+import { ArrowLeft, Gamepad2, Lock, Trophy, Target, Users, Gift, MessageCircle } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { StatTile } from "@/components/ui/StatTile";
+import { PlayerTabs } from "@/components/profile/PlayerTabs";
+import { GAMES } from "@/data/games";
+import { GameArt } from "@/components/library/GameArt";
 import { Avatar } from "@/components/ui/Avatar";
 import { EmptyState } from "@/components/library/EmptyState";
 import { createClient } from "@/lib/supabase/server";
@@ -129,9 +131,9 @@ async function FriendProfileContent({
 
   return (
     <Shell>
-      <div className="rg-profile-identity rg-public-profile-identity flex items-start gap-4 p-6">
+      <div className="rg-profile-identity rg-public-profile-identity rg-player-public-card">
         <div className="rg-profile-banner rg-profile-banner-public" style={PROFILE_MEDIA_ENABLED && typeof bannerUrl === "string" && bannerUrl ? { backgroundImage: `linear-gradient(0deg,#0d1420aa,transparent 72%),url(${JSON.stringify(bannerUrl)})` } : undefined} />
-        <Avatar username={profile.username} avatarUrl={profile.avatarUrl} />
+        <div className="rg-player-public-main"><span className="rg-player-public-avatar"><Avatar username={profile.username} avatarUrl={profile.avatarUrl} /></span>
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-2 font-display text-lg font-semibold text-text">
             {profile.username}
@@ -158,7 +160,7 @@ async function FriendProfileContent({
           <p className="mt-1 font-body text-sm text-text-faint">Membre depuis {memberSince}</p>
         </div>
 
-        <ReportPlayerButton targetId={id} username={profile.username} />
+        <ReportPlayerButton targetId={id} username={profile.username} /></div><div className="rg-player-public-actions"><Link href={`/messages?with=${id}`}><MessageCircle/> Message</Link><Link href={`/messages?with=${id}&gift=1`} className="rg-player-gift-action"><Gift/> Offrir un cadeau</Link></div>
       </div>
 
       {!profile.profileVisible ? (
@@ -170,21 +172,8 @@ async function FriendProfileContent({
       ) : (
         <>
           <RevProgress userId={id} initial={(revRows?.[0] ?? null) as RevProgressRow | null} />
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <StatTile icon={Gamepad2} label="Parties jouées" value={profile.gamesPlayed ?? 0} />
-            <StatTile icon={Trophy} label="Victoires" value={profile.wins ?? 0} />
-            <StatTile
-              icon={Target}
-              label="Taux de victoire"
-              value={profile.winRate != null ? `${profile.winRate}%` : "—"}
-            />
-          </div>
-
-          <section><h2 className="mb-4 text-lg font-bold">Statistiques par jeu</h2><div className="rg-profile-game-stats">{(catalog??[]).map(game=>{const row=perGameBySlug.get(game.slug);return <article key={game.slug}><h3>{game.display_name}</h3><div><span><strong>{row?.gamesPlayed??0}</strong>Parties</span><span><strong>{row?.wins??0}</strong>Victoires</span><span><strong>{row?.winRate!=null?`${row.winRate}%`:"—"}</strong>Réussite</span></div></article>;})}</div></section>
-
-          <GiftWall userId={id} />
-
-          <div>
+          <div className="rg-profile-record"><div><Gamepad2/><strong>{profile.gamesPlayed??0}</strong><span>Parties</span></div><div><Trophy/><strong>{profile.wins??0}</strong><span>Victoires</span></div><div><Target/><strong>{profile.winRate!=null?`${profile.winRate}%`:"—"}</strong><span>Réussite</span></div></div>
+          <PlayerTabs initial="gifts" tabs={[{id:"gifts",label:"Cadeaux",content:<GiftWall userId={id}/>},{id:"games",label:"Stats",content:<section className="rg-profile-games-section"><h2 className="rg-player-subtitle">Statistiques par jeu</h2><div className="rg-profile-game-stats">{(catalog??[]).map(game=>{const row=perGameBySlug.get(game.slug);const art=GAMES.find(g=>g.id===game.slug);return <article key={game.slug} className="rg-profile-game-row"><div className="rg-profile-game-thumb">{art?<GameArt game={art} className="h-full w-full"/>:<Gamepad2/>}</div><div className="rg-profile-game-detail"><h3>{game.display_name}</h3><p>{row?.gamesPlayed??0} parties · {row?.wins??0} victoires</p></div><strong>{row?.winRate!=null?`${row.winRate}%`:"—"}</strong></article>})}</div></section>},{id:"friends",label:"Amis",content:<div>
             <p className="mb-3 font-display text-xs font-semibold uppercase tracking-[0.3em] text-violet">
               Amis ({profile.friends?.length ?? 0})
             </p>
@@ -205,7 +194,7 @@ async function FriendProfileContent({
                 ))}
               </ul>
             )}
-          </div>
+          </div>}]}/>
         </>
       )}
     </Shell>
@@ -214,7 +203,7 @@ async function FriendProfileContent({
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+    <div className="rg-player-page rg-player-public mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <div className="flex items-center gap-3">
         <Link
           href="/friends"
@@ -223,7 +212,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         >
           <ArrowLeft className="h-4 w-4" />
         </Link>
-        <PageHeader eyebrow="Communauté" title="Profil" />
+        <h1 className="rg-player-subtitle">Profil joueur</h1>
       </div>
       {children}
     </div>
