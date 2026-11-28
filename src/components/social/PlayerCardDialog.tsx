@@ -8,6 +8,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { createClient } from "@/lib/supabase/client";
 import { sendFriendRequest } from "@/lib/social/api";
 import { requestPushDelivery } from "@/lib/push-client";
+import { PROFILE_MEDIA_ENABLED } from "@/lib/profile-media";
 import { formatPlayerTag } from "@/lib/player-tag";
 import { ReportDialog } from "./ReportDialog";
 import { useSocial } from "./SocialProvider";
@@ -44,6 +45,7 @@ export function PlayerCardDialog({
 }) {
   const { refresh } = useSocial();
   const [profile, setProfile] = useState<PublicProfile | null>(null);
+  const [banner,setBanner]=useState<string|null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -62,8 +64,10 @@ export function PlayerCardDialog({
         setLoading(false);
         return;
       }
-      setProfile(data[0] as PublicProfile);
+      const row=data[0] as PublicProfile;
+      setProfile(row);
       setLoading(false);
+      if(PROFILE_MEDIA_ENABLED&&row.relationship==="friend"){const {data:cover}=await supabase.rpc("get_friend_banner",{p_user_id:userId});if(!cancelled&&typeof cover==="string")setBanner(cover)}
     })();
     return () => {
       cancelled = true;
@@ -101,7 +105,7 @@ export function PlayerCardDialog({
         }}
       >
         <div className="rg-player-card-popup rg-visited-quick w-full max-w-xs rounded-2xl border border-border bg-surface p-4 shadow-[0_12px_48px_rgba(0,0,0,0.6)]">
-          <div className="rg-quick-cover"><span aria-hidden="true"><Crown/> R</span><div className="flex justify-end">
+          <div className="rg-quick-cover" style={banner&&profile?.id===userId&&profile.relationship==="friend"?{backgroundImage:`linear-gradient(0deg,#382447,transparent 70%),url(${JSON.stringify(banner)})`}:undefined}><span aria-hidden="true"><Crown/> R</span><div className="flex justify-end">
             <button
               type="button"
               onClick={onClose}
