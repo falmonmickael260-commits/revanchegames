@@ -28,7 +28,7 @@ test('Fortune Empire : seul le serveur peut déclarer un résultat, avec une sig
   assert.throws(()=>validateFortuneResult({...value,players:[value.players[0],{...value.players[1],userId:value.players[0].userId}]}));
   assert.equal((await POST(new Request('http://local/results',{method:'POST',body:'{}'}))).status,403);
   assert.equal((await POST(request({...value,instance:'invalid'}))).status,400);
-  assert.equal((await publicResult(new Request('http://local/api/report-result',{method:'POST',body:JSON.stringify({gameSlug:'fortune-empire',outcome:'win',rgToken:'invalid'})}))).status,400);
+  assert.equal((await (await publicResult(new Request('http://local/api/report-result',{method:'POST',body:JSON.stringify({gameSlug:'fortune-empire',outcome:'win',rgToken:'invalid'})}))).json()).skipped,'unverified_result');
  }finally{if(old===undefined)delete process.env.GAME_CONNECTOR_SECRET_FORTUNE_EMPIRE;else process.env.GAME_CONNECTOR_SECRET_FORTUNE_EMPIRE=old;}
 });
 test('Fortune Empire : catalogue, profil et idempotence des résultats réels via les vues existantes',async()=>{

@@ -22,5 +22,6 @@ test('le navigateur ne peut pas déclarer une victoire La Meute pour gagner des 
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ gameSlug: 'la-meute', idempotencyKey: 'forged', outcome: 'win', rgToken: 'arbitrary' }),
   }));
-  assert.equal(response.status, 400);
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).skipped, "unverified_result");
 });
