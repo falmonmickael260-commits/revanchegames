@@ -1,0 +1,3 @@
+# Prototype iOS Revanche Games
+
+SDK 58. Le prototype charge uniquement l'aperçu V15, sans services réels. Node >= 22.13. Depuis ce dossier : `npm install`, `npm run setup`, `npm run check`, puis `npx expo login` et `npm run tunnel`. Expo Go sur iPhone doit être compatible SDK 58 et connecté au même compte Expo que le CLI. La version App Store d'Expo Go s'arrête au SDK 54. Pour TestFlight, disposer d'un compte Apple Developer actif, exécuter `npx eas-cli@latest build:configure` puis `npx eas-cli@latest build --platform ios --profile production` et `npx eas-cli@latest submit --platform ios --latest`. Aucun binaire ni test iPhone n'a été exécuté. Ne jamais partager les mots de passe. Les dépendances natives doivent être résolues par expo install avant compilation.

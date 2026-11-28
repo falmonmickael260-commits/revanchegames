@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "Revanche Games",
+    "slug": "revanche-games-mobile",
+    "version": "0.1.0",
+    "orientation": "default",
+    "userInterfaceStyle": "dark",
+    "icon": "../public/icons/icon-512.png",
+    "ios": {
+      "bundleIdentifier": "com.revanchegames.mobile",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.revanchegames.mobile"
+    }
+  }
+}
