@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Check,
+  Bell, ChevronRight, Ellipsis, Gift, Headphones,
   Gamepad2,
   MessageCircle,
   Radio,
@@ -15,7 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { FriendsDesignPreview } from "./FriendsDesignPreview";
 import { EmptyState } from "@/components/library/EmptyState";
 import { GAMES } from "@/data/games";
 import { useSocial } from "./SocialProvider";
@@ -62,6 +63,10 @@ export function FriendsView() {
   } = useSocial();
 
   const [query, setQuery] = useState("");
+  const [tab,setTab]=useState<"friends"|"requests"|"groups"|"blocked">("friends");
+  const [filter,setFilter]=useState<"all"|"online"|"playing">("all");
+  const [friendQuery,setFriendQuery]=useState("");
+  const [menu,setMenu]=useState<string|null>(null);
   // Dernier jeu de résultats reçu, avec la requête qui l'a produit : afficher
   // les deux ensemble évite de montrer des résultats périmés quand on efface,
   // et dispense de remettre l'état à zéro depuis un effet.
@@ -117,6 +122,7 @@ export function FriendsView() {
     }
   }
 
+  if(process.env.NEXT_PUBLIC_RG_VISUAL_PREVIEW==="1")return <FriendsDesignPreview/>;
   if (!ready) {
     return (
       <Shell>
@@ -153,8 +159,12 @@ export function FriendsView() {
     );
   }
 
+  const activeFriends=friends.filter(friend=>friend.presence!=="offline");
+  const visibleFriends=[...friends].filter(friend=>(filter==="all"||(filter==="online"?friend.presence!=="offline":friend.presence==="in_game"))&&friend.username.toLocaleLowerCase().includes(friendQuery.trim().toLocaleLowerCase())).sort((a,b)=>Number(b.presence!=="offline")-Number(a.presence!=="offline")||Number(b.presence==="in_game")-Number(a.presence==="in_game")||a.username.localeCompare(b.username));
   return (
     <Shell>
+      <div className="rg-friends-hud"><div><span>MON CERCLE</span><strong>{friends.length} amis</strong><small>{activeFriends.length} connectés</small></div><Link href="/voice"><Headphones/><span>Vocal</span></Link><button type="button" onClick={()=>setTab("requests")}><Bell/><span>Demandes {incomingRequests.length>0&&<b>{incomingRequests.length}</b>}</span></button></div>
+      <div className="rg-friend-tabs" role="group" aria-label="Espaces amis">{([{id:"friends",label:"Amis",Icon:Users},{id:"requests",label:"Demandes",Icon:UserPlus},{id:"groups",label:"Groupes",Icon:MessageCircle},{id:"blocked",label:"Bloqués",Icon:ShieldOff}] as const).map(({id,label,Icon})=><button type="button" key={id} aria-pressed={tab===id} onClick={()=>{setTab(id);setMenu(null)}}><Icon/>{label}{id==="requests"&&incomingRequests.length>0&&<b>{incomingRequests.length}</b>}</button>)}</div>
       {error && (
         <p className="rounded-lg border border-violet/30 bg-violet/10 px-3 py-2 font-body text-sm text-violet-soft">
           {error}
@@ -162,7 +172,7 @@ export function FriendsView() {
       )}
 
       {/* ---- Recherche ---- */}
-      <section className="flex flex-col gap-3">
+      <section hidden={tab!=="requests"} className="rg-friend-subsection flex flex-col gap-3">
         <h2 className="font-display text-sm font-semibold uppercase tracking-[0.18em] text-text-faint">
           Ajouter un ami
         </h2>
@@ -245,7 +255,7 @@ export function FriendsView() {
       </section>
 
       {/* ---- Demandes reçues ---- */}
-      {incomingRequests.length > 0 && (
+      {tab==="requests" && incomingRequests.length > 0 && (
         <section className="flex flex-col gap-3">
           <h2 className="font-display text-sm font-semibold uppercase tracking-[0.18em] text-text-faint">
             Demandes reçues ({incomingRequests.length})
@@ -300,7 +310,7 @@ export function FriendsView() {
       )}
 
       {/* ---- Demandes envoyées ---- */}
-      {outgoingRequests.length > 0 && (
+      {tab==="requests" && outgoingRequests.length > 0 && (
         <section className="flex flex-col gap-3">
           <h2 className="font-display text-sm font-semibold uppercase tracking-[0.18em] text-text-faint">
             Demandes envoyées ({outgoingRequests.length})
@@ -330,10 +340,13 @@ export function FriendsView() {
       )}
 
       {/* ---- Groupes ---- */}
-      <GroupsSection />
+      {tab==="requests"&&incomingRequests.length===0&&outgoingRequests.length===0&&<p className="rg-friend-empty">Aucune demande en attente.</p>}
+      {tab==="groups"&&<GroupsSection />}
 
       {/* ---- Liste d'amis ---- */}
-      <section className="flex flex-col gap-3">
+      {tab==="friends"&&<section className="rg-friend-subsection flex flex-col gap-3">
+        {activeFriends.length>0&&<div className="rg-friend-live"><h2><span/> Connectés maintenant</h2><div className="rg-friend-live-rail">{activeFriends.map(friend=><Link key={friend.id} href={`/profile/${friend.id}`}><span className="rg-friend-live-avatar"><Avatar username={friend.username} avatarUrl={friend.avatarUrl}/><PresenceDot status={friend.presence}/></span><strong>{friend.username}</strong><small>{friend.presence==="in_game"?"En partie":presenceLabel(friend.presence)}</small></Link>)}</div></div>}
+        <div className="rg-friend-search"><Search/><input placeholder="Rechercher dans mes amis" aria-label="Rechercher dans mes amis" value={friendQuery} onChange={e=>setFriendQuery(e.target.value)}/><button type="button" aria-label="Ajouter un ami" onClick={()=>setTab("requests")}><UserPlus/></button></div><div className="rg-friend-filters">{([{id:"all",label:"Tous"},{id:"online",label:"Connectés"},{id:"playing",label:"En partie"}] as const).map(item=><button type="button" key={item.id} aria-pressed={filter===item.id} onClick={()=>setFilter(item.id)}>{item.label}</button>)}</div>
         <h2 className="font-display text-sm font-semibold uppercase tracking-[0.18em] text-text-faint">
           Mes amis ({friends.length})
         </h2>
@@ -342,19 +355,20 @@ export function FriendsView() {
           <EmptyState
             icon={Users}
             title="Pas encore d'amis"
-            message="Cherche un pseudonyme ci-dessus pour envoyer ta première demande. Tes amis seront les mêmes sur tous les jeux de la plateforme."
+            message="Utilise l’onglet Demandes pour chercher un pseudonyme pour envoyer ta première demande. Tes amis seront les mêmes sur tous les jeux de la plateforme."
           />
         ) : (
           <ul className="flex flex-col gap-2">
-            {friends.map((friend) => {
+            {visibleFriends.length===0&&<li className="rg-friend-empty">Aucun ami ne correspond à ce filtre.</li>}
+            {visibleFriends.map((friend) => {
               const playing = gameName(friend.gameSlug);
               return (
                 <li
                   key={friend.friendshipId}
-                  className="rg-friend-member"
+                  className="rg-friend-member rg-friend-card"
                 >
-                  <Link href={`/profile/${friend.id}`} className="shrink-0">
-                    <Avatar username={friend.username} avatarUrl={friend.avatarUrl} size="sm" />
+                  <Link href={`/profile/${friend.id}`} className="rg-friend-photo shrink-0" aria-label={`Profil de ${friend.username}`}>
+                    <Avatar username={friend.username} avatarUrl={friend.avatarUrl} /><PresenceDot status={friend.presence}/>
                   </Link>
 
                   <Link href={`/profile/${friend.id}`} className="min-w-0 flex-1 group">
@@ -386,6 +400,9 @@ export function FriendsView() {
                     )}
                   </button>
 
+                  <button type="button" className="rg-friend-more" aria-label={`Plus d’actions pour ${friend.username}`} aria-expanded={menu===friend.id} onClick={()=>setMenu(menu===friend.id?null:friend.id)}><Ellipsis/></button>
+                  <div className="rg-friend-more-actions" hidden={menu!==friend.id}>
+                  <Link href={`/messages?with=${friend.id}&gift=1`}><Gift/> Cadeau</Link>
                   {friend.presence === "offline" && (
                     <button
                       type="button"
@@ -411,7 +428,7 @@ export function FriendsView() {
                       title="Inviter à nous rejoindre sur Revanche Games"
                       className="flex shrink-0 items-center gap-1.5 rounded-lg p-1.5 text-text-faint transition-colors hover:bg-surface-raised hover:text-cyan disabled:opacity-40"
                     >
-                      <Radio className="h-3.5 w-3.5" />
+                      <Radio className="h-3.5 w-3.5" /> Faire signe
                     </button>
                   )}
 
@@ -422,7 +439,7 @@ export function FriendsView() {
                     className="flex shrink-0 items-center gap-1.5 rounded-lg bg-gradient-to-r from-cyan to-violet px-2.5 py-1.5 font-display text-xs font-semibold text-void"
                   >
                     <Gamepad2 className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">Inviter</span>
+                    <span>Inviter à jouer</span>
                   </button>
 
                   <button
@@ -432,7 +449,7 @@ export function FriendsView() {
                     aria-label={`Retirer ${friend.username} de mes amis`}
                     className="shrink-0 rounded-lg p-1.5 text-text-faint transition-colors hover:bg-surface-raised hover:text-text-dim disabled:opacity-50"
                   >
-                    <UserMinus className="h-4 w-4" />
+                    <UserMinus className="h-4 w-4" /> Retirer
                   </button>
 
                   <button
@@ -442,17 +459,18 @@ export function FriendsView() {
                     aria-label={`Bloquer ${friend.username}`}
                     className="shrink-0 rounded-lg p-1.5 text-text-faint transition-colors hover:bg-violet/15 hover:text-violet-soft disabled:opacity-50"
                   >
-                    <ShieldOff className="h-4 w-4" />
-                  </button>
+                    <ShieldOff className="h-4 w-4" /> Bloquer
+                  </button></div>
                 </li>
               );
             })}
           </ul>
         )}
-      </section>
+      </section>}
 
       {/* ---- Bloqués ---- */}
-      {blocked.length > 0 && (
+      {tab==="blocked"&&blocked.length===0&&<p className="rg-friend-empty">Aucun joueur bloqué.</p>}
+      {tab==="blocked" && blocked.length > 0 && (
         <section className="flex flex-col gap-3">
           <h2 className="font-display text-sm font-semibold uppercase tracking-[0.18em] text-text-faint">
             Joueurs bloqués ({blocked.length})
@@ -494,13 +512,8 @@ export function FriendsView() {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rg-page rg-friends-page flex flex-col gap-6">
-      <PageHeader
-        eyebrow="Ton équipe, partout"
-        title="Mes amis"
-        subtitle="Retrouve les personnes avec qui tu aimes jouer."
-      />
-      <Link href="/voice" className="inline-flex min-h-11 items-center self-start rounded-xl border border-border-soft bg-surface px-4 py-2 text-sm text-cyan">Salons vocaux · Créer ou rejoindre une salle</Link>
+    <div className="rg-page rg-friends-page rg-friends-mobile flex flex-col gap-6">
+      <div className="rg-friends-title"><h1>Mes amis</h1><Link href="/messages" aria-label="Messages"><MessageCircle/></Link></div>
       {children}
     </div>
   );
