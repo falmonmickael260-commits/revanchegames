@@ -3,7 +3,7 @@
 import { createPortal } from "react-dom";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Flag, UserCheck, UserPlus, X } from "lucide-react";
+import { Flag, UserCheck, UserPlus, X, Crown, MessageCircle, Gift } from "lucide-react";
 import { Avatar } from "@/components/ui/Avatar";
 import { createClient } from "@/lib/supabase/client";
 import { sendFriendRequest } from "@/lib/social/api";
@@ -100,8 +100,8 @@ export function PlayerCardDialog({
           if (event.target === event.currentTarget) onClose();
         }}
       >
-        <div className="rg-player-card-popup w-full max-w-xs rounded-2xl border border-border bg-surface p-4 shadow-[0_12px_48px_rgba(0,0,0,0.6)]">
-          <div className="flex justify-end">
+        <div className="rg-player-card-popup rg-visited-quick w-full max-w-xs rounded-2xl border border-border bg-surface p-4 shadow-[0_12px_48px_rgba(0,0,0,0.6)]">
+          <div className="rg-quick-cover"><span aria-hidden="true"><Crown/> R</span><div className="flex justify-end">
             <button
               type="button"
               onClick={onClose}
@@ -110,7 +110,7 @@ export function PlayerCardDialog({
             >
               <X className="h-4 w-4" />
             </button>
-          </div>
+          </div></div>
 
           {loading ? (
             <div className="flex flex-col items-center gap-3 pb-4">
@@ -121,9 +121,9 @@ export function PlayerCardDialog({
             <p className="pb-4 text-center font-body text-sm text-violet-soft">{error}</p>
           ) : (
             <div className="flex flex-col items-center text-center">
-              <Avatar username={profile.username} avatarUrl={profile.avatar_url} />
+              <div className="rg-quick-avatar"><Avatar username={profile.username} avatarUrl={profile.avatar_url}/></div>
 
-              <p className="mt-3 font-display text-base font-semibold text-text">
+              <p className="rg-quick-name mt-3 font-display text-base font-semibold text-text">
                 {profile.username}
               </p>
               {profile.player_tag && (
@@ -177,6 +177,7 @@ export function PlayerCardDialog({
                   </Link>
                 )}
 
+                {profile.relationship === "friend" && <div className="rg-quick-social"><Link href={`/messages?with=${profile.id}`} onClick={onClose}><MessageCircle/> Message</Link><Link href={`/messages?with=${profile.id}&gift=1`} onClick={onClose}><Gift/> Cadeau</Link></div>}
                 {profile.relationship === "friend" && (
                   <Link
                     href={`/profile/${profile.id}`}
