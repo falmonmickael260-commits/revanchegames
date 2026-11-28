@@ -1,0 +1,12 @@
+"use client";
+import {useEffect,useState} from "react";
+import {ClubDirectory} from "./ClubDirectory";
+import {ClubCreateDialog} from "./ClubCreateDialog";
+import {VoiceRoomPreview} from "./VoiceRoomPreview";
+import type {VoiceRoom} from "@/lib/voice-shared";
+const samples:VoiceRoom[]=[{id:"demo-a",hostId:"demo-a",hostName:"Nova",hostAvatar:"🦊",title:"Le Lounge de Nova",count:5,visibility:"public",locked:false},{id:"demo-b",hostId:"demo-b",hostName:"Luna",hostAvatar:"🌙",title:"Entre amis",count:3,visibility:"friends",locked:false},{id:"demo-c",hostId:"demo-c",hostName:"Shadow",hostAvatar:"🐺",title:"La soirée chill",count:2,visibility:"public",locked:true},{id:"demo-d",hostId:"demo-d",hostName:"Phoenix",hostAvatar:"🔥",title:"On refait le monde",count:8,visibility:"public",locked:false}];
+export function ClubPreview(){const [room,setRoom]=useState(false),[create,setCreate]=useState(false),[title,setTitle]=useState(""),[privateRoom,setPrivateRoom]=useState(false),[code,setCode]=useState(""),[locked,setLocked]=useState<VoiceRoom|null>(null);
+ useEffect(()=>{if(new URLSearchParams(location.search).get("demo")==="room")setRoom(true)},[]);
+ if(room)return <VoiceRoomPreview/>;
+ return <ClubDirectory rooms={samples} loading={false} busy={false} demo onCreate={()=>setCreate(true)} onJoin={r=>r.locked?setLocked(r):setRoom(true)} onRefresh={()=>{}}><ClubCreateDialog open={create||!!locked} busy={false} onClose={()=>{setCreate(false);setLocked(null)}}><form className="rg-club-create-form" onSubmit={e=>{e.preventDefault();setRoom(true)}}>{!locked&&<><label>Nom du salon<input value={title} onChange={e=>setTitle(e.target.value)} required maxLength={60} placeholder="Mon salon"/></label><fieldset><legend>Accès</legend><div className="rg-club-create-options"><button type="button" aria-pressed={!privateRoom} onClick={()=>setPrivateRoom(false)}>Public</button><button type="button" aria-pressed={privateRoom} onClick={()=>setPrivateRoom(true)}>Amis</button></div></fieldset></>}<label>Code {locked?"de démonstration (4 chiffres)":"facultatif"}<input value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,"").slice(0,4))} inputMode="numeric" pattern="[0-9]{4}" required={!!locked} maxLength={4}/></label><p className="rg-club-create-help">Simulation uniquement, aucun salon réel créé.</p><button type="submit" className="rg-club-create-submit">Ouvrir l’aperçu du salon</button></form></ClubCreateDialog></ClubDirectory>
+}

@@ -16,6 +16,7 @@ import "./friends-mobile.css";
 import "./visited-profile.css";
 import "./media-cropper.css";
 import "./voice-premium.css";
+import "./club-v13.css";
 
 const manrope = Manrope({
   variable: "--font-manrope",
